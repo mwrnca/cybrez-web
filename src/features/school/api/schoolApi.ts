@@ -18,6 +18,22 @@ export interface SchoolCourse {
   updated_at: string;
 }
 
+export interface SchoolSchedule {
+  public_id: string;
+  organization_id: string;
+  course_id: string;
+  course_name: string;
+  room_id: string;
+  room_name: string;
+  lecturer_id: string;
+  lecturer_name: string;
+  weekday: number;
+  start_time: string;
+  end_time: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SchoolRoomPayload {
   name: string;
 }
@@ -25,6 +41,14 @@ export interface SchoolRoomPayload {
 export interface SchoolCoursePayload {
   name: string;
   lecturer_id: string;
+}
+
+export interface SchoolSchedulePayload {
+  course_id: string;
+  room_id: string;
+  weekday: number;
+  start_time: string;
+  end_time: string;
 }
 
 export async function getSchoolRooms(
@@ -86,6 +110,38 @@ export async function updateSchoolCourse(
 ): Promise<SchoolCourse> {
   const response = await api.put<SchoolCourse>(
     `/organizations/${organizationId}/school/courses/${courseId}`,
+    data,
+  );
+  return response.data;
+}
+
+export async function getSchoolSchedules(
+  organizationId: string,
+): Promise<SchoolSchedule[]> {
+  const response = await api.get<SchoolSchedule[]>(
+    `/organizations/${organizationId}/school/schedules`,
+  );
+  return response.data;
+}
+
+export async function createSchoolSchedule(
+  organizationId: string,
+  data: SchoolSchedulePayload,
+): Promise<SchoolSchedule> {
+  const response = await api.post<SchoolSchedule>(
+    `/organizations/${organizationId}/school/schedules`,
+    data,
+  );
+  return response.data;
+}
+
+export async function updateSchoolSchedule(
+  organizationId: string,
+  scheduleId: string,
+  data: SchoolSchedulePayload,
+): Promise<SchoolSchedule> {
+  const response = await api.put<SchoolSchedule>(
+    `/organizations/${organizationId}/school/schedules/${scheduleId}`,
     data,
   );
   return response.data;

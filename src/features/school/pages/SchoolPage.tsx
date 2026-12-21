@@ -8,28 +8,47 @@ import { getOrganization } from "@/features/organizations/api/organizationsApi";
 import { useMembers } from "@/features/memberships/hooks";
 import { useOrganization } from "@/hooks/useOrganization";
 import { formatUserFacingError } from "@/utils/errorUtils";
+import ScheduleForm from "../components/ScheduleForm";
 import {
+  createSchoolSchedule,
   createSchoolCourse,
   createSchoolRoom,
   getSchoolCourses,
   getSchoolRooms,
+  getSchoolSchedules,
+  updateSchoolSchedule,
   updateSchoolCourse,
   updateSchoolRoom,
   type SchoolCourse,
   type SchoolRoom,
+  type SchoolSchedule,
+  type SchoolSchedulePayload,
 } from "../api/schoolApi";
+
+const WEEKDAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
 
 export default function SchoolPage() {
   const { organizationId } = useParams();
   const { setOrganization } = useOrganization();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<"rooms" | "courses">("rooms");
+  const [activeTab, setActiveTab] =
+    useState<"rooms" | "courses" | "schedule">("rooms");
   const [roomName, setRoomName] = useState("");
   const [editingRoom, setEditingRoom] = useState<SchoolRoom | null>(null);
   const [courseName, setCourseName] = useState("");
   const [lecturerId, setLecturerId] = useState("");
   const [editingCourse, setEditingCourse] = useState<SchoolCourse | null>(null);
+  const [editingSchedule, setEditingSchedule] =
+    useState<SchoolSchedule | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const {
@@ -50,6 +69,11 @@ export default function SchoolPage() {
   const coursesQuery = useQuery({
     queryKey: ["school-courses", organizationId],
     queryFn: () => getSchoolCourses(organizationId!),
+    enabled: organization?.organization_type === "school",
+  });
+  const schedulesQuery = useQuery({
+    queryKey: ["school-schedules", organizationId],
+    queryFn: () => getSchoolSchedules(organizationId!),
     enabled: organization?.organization_type === "school",
   });
   const membersQuery = useMembers(
@@ -79,6 +103,10 @@ export default function SchoolPage() {
   const invalidateCourses = () =>
     queryClient.invalidateQueries({
       queryKey: ["school-courses", organizationId],
+    });
+  const invalidateSchedules = () =>
+    queryClient.invalidateQueries({
+      queryKey: ["school-schedules", organizationId],
     });
 
   const saveRoom = useMutation({
@@ -120,6 +148,26 @@ export default function SchoolPage() {
       setActionError(formatUserFacingError(error, "Unable to save this course.")),
   });
 
+  const saveSchedule = useMutation({
+    mutationFn: (data: SchoolSchedulePayload) =>
+      editingSchedule
+        ? updateSchoolSchedule(
+            organizationId!,
+            editingSchedule.public_id,
+            data,
+          )
+        : createSchoolSchedule(organizationId!, data),
+    onSuccess: async () => {
+      await invalidateSchedules();
+      setEditingSchedule(null);
+      setActionError(null);
+    },
+    onError: (error) =>
+      setActionError(
+        formatUserFacingError(error, "Unable to save this class schedule."),
+      ),
+  });
+
   if (organization && organization.organization_type !== "school") {
     return <Navigate to={`/organizations/${organizationId}`} replace />;
   }
@@ -139,12 +187,19 @@ export default function SchoolPage() {
     setActionError(null);
   }
 
+  function editSchedule(schedule: SchoolSchedule) {
+    setActiveTab("schedule");
+    setEditingSchedule(schedule);
+    setActionError(null);
+  }
+
   function cancelEdit() {
     setEditingRoom(null);
     setRoomName("");
     setEditingCourse(null);
     setCourseName("");
     setLecturerId("");
+    setEditingSchedule(null);
     setActionError(null);
   }
 
@@ -161,7 +216,7 @@ export default function SchoolPage() {
           <div>
             <span className="cybrez-badge">School</span>
             <h1>{organization?.name}</h1>
-            <p>Manage rooms and courses for your school.</p>
+            <p>Manage rooms, courses, and class schedules for your school.</p>
           </div>
         </header>
 
@@ -185,6 +240,16 @@ export default function SchoolPage() {
             }}
           >
             Courses
+          </button>
+          <button
+            type="button"
+            className={`cybrez-button ${activeTab === "schedule" ? "cybrez-button-primary" : "cybrez-button-secondary"}`}
+            onClick={() => {
+              setActiveTab("schedule");
+              cancelEdit();
+            }}
+          >
+            Class schedule
           </button>
         </nav>
 
@@ -342,6 +407,67 @@ export default function SchoolPage() {
               </ul>
             ) : (
               <p>No courses have been added.</p>
+            )}
+          </section>
+        )}
+
+        {activeTab === "schedule" && (
+          <section className="cybrez-card" style={{ padding: "1.25rem" }}>
+            <h2>Class schedule</h2>
+            {(coursesQuery.isError || roomsQuery.isError) && (
+              <p className="cybrez-service-error" role="alert">
+                Unable to load the courses and rooms needed to schedule a class.
+              </p>
+            )}
+            {canManage && (
+              <ScheduleForm
+                courses={coursesQuery.data ?? []}
+                rooms={roomsQuery.data ?? []}
+                schedule={editingSchedule}
+                saving={saveSchedule.isPending}
+                onSave={(data) => saveSchedule.mutate(data)}
+                onCancel={cancelEdit}
+              />
+            )}
+            {canManage &&
+              !coursesQuery.isLoading &&
+              !roomsQuery.isLoading &&
+              !coursesQuery.isError &&
+              !roomsQuery.isError &&
+              (!coursesQuery.data?.length || !roomsQuery.data?.length) && (
+                <p>Add at least one room and one course before scheduling a class.</p>
+              )}
+            {schedulesQuery.isLoading ? (
+              <p>Loading class schedules...</p>
+            ) : schedulesQuery.isError ? (
+              <p className="cybrez-service-error" role="alert">
+                Unable to load class schedules.
+              </p>
+            ) : schedulesQuery.data?.length ? (
+              <ul>
+                {schedulesQuery.data.map((schedule) => (
+                  <li
+                    key={schedule.public_id}
+                    style={{ margin: "0.75rem 0" }}
+                  >
+                    {WEEKDAYS[schedule.weekday]} · {schedule.start_time.slice(0, 5)}
+                    –{schedule.end_time.slice(0, 5)} · {schedule.course_name}
+                    {" in "}
+                    {schedule.room_name} · {schedule.lecturer_name}
+                    {canManage && (
+                      <button
+                        type="button"
+                        className="cybrez-button cybrez-button-ghost"
+                        onClick={() => editSchedule(schedule)}
+                      >
+                        Edit
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No classes have been scheduled.</p>
             )}
           </section>
         )}

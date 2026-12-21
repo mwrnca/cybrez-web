@@ -13,12 +13,11 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   if (authenticated) {
     return <Navigate to={redirectTo} replace />;
   }
-
-  const [error, setError] = useState("");
 
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>

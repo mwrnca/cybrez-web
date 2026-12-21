@@ -8,19 +8,25 @@ import { getOrganization } from "@/features/organizations/api/organizationsApi";
 import { useMembers } from "@/features/memberships/hooks";
 import { useOrganization } from "@/hooks/useOrganization";
 import { formatUserFacingError } from "@/utils/errorUtils";
+import EventForm from "../components/EventForm";
 import ScheduleForm from "../components/ScheduleForm";
 import WeeklyTimetable from "../components/WeeklyTimetable";
 import {
   createSchoolSchedule,
   createSchoolCourse,
+  createSchoolEvent,
   createSchoolRoom,
   getSchoolCourses,
+  getSchoolEvents,
   getSchoolRooms,
   getSchoolSchedules,
   updateSchoolSchedule,
   updateSchoolCourse,
+  updateSchoolEvent,
   updateSchoolRoom,
   type SchoolCourse,
+  type SchoolEvent,
+  type SchoolEventPayload,
   type SchoolRoom,
   type SchoolSchedule,
   type SchoolSchedulePayload,
@@ -42,7 +48,9 @@ export default function SchoolPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] =
-    useState<"rooms" | "courses" | "schedule" | "timetable">("rooms");
+    useState<
+      "rooms" | "courses" | "schedule" | "timetable" | "events"
+    >("rooms");
   const [roomName, setRoomName] = useState("");
   const [editingRoom, setEditingRoom] = useState<SchoolRoom | null>(null);
   const [courseName, setCourseName] = useState("");
@@ -50,6 +58,7 @@ export default function SchoolPage() {
   const [editingCourse, setEditingCourse] = useState<SchoolCourse | null>(null);
   const [editingSchedule, setEditingSchedule] =
     useState<SchoolSchedule | null>(null);
+  const [editingEvent, setEditingEvent] = useState<SchoolEvent | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const {
@@ -61,6 +70,11 @@ export default function SchoolPage() {
     queryKey: ["organization", organizationId],
     queryFn: () => getOrganization(organizationId!),
     enabled: !!organizationId,
+  });
+  const eventsQuery = useQuery({
+    queryKey: ["school-events", organizationId],
+    queryFn: () => getSchoolEvents(organizationId!),
+    enabled: organization?.organization_type === "school",
   });
   const roomsQuery = useQuery({
     queryKey: ["school-rooms", organizationId],
@@ -109,6 +123,28 @@ export default function SchoolPage() {
     queryClient.invalidateQueries({
       queryKey: ["school-schedules", organizationId],
     });
+  const invalidateEvents = () =>
+    queryClient.invalidateQueries({
+      queryKey: ["school-events", organizationId],
+    });
+
+  const saveEvent = useMutation({
+    mutationFn: (data: SchoolEventPayload) =>
+      editingEvent
+        ? updateSchoolEvent(
+            organizationId!,
+            editingEvent.public_id,
+            data,
+          )
+        : createSchoolEvent(organizationId!, data),
+    onSuccess: async () => {
+      await invalidateEvents();
+      setEditingEvent(null);
+      setActionError(null);
+    },
+    onError: (error) =>
+      setActionError(formatUserFacingError(error, "Unable to save this event.")),
+  });
 
   const saveRoom = useMutation({
     mutationFn: () =>
@@ -194,6 +230,12 @@ export default function SchoolPage() {
     setActionError(null);
   }
 
+  function editEvent(event: SchoolEvent) {
+    setActiveTab("events");
+    setEditingEvent(event);
+    setActionError(null);
+  }
+
   function cancelEdit() {
     setEditingRoom(null);
     setRoomName("");
@@ -201,6 +243,7 @@ export default function SchoolPage() {
     setCourseName("");
     setLecturerId("");
     setEditingSchedule(null);
+    setEditingEvent(null);
     setActionError(null);
   }
 
@@ -217,7 +260,9 @@ export default function SchoolPage() {
           <div>
             <span className="cybrez-badge">School</span>
             <h1>{organization?.name}</h1>
-            <p>Manage rooms, courses, and class schedules for your school.</p>
+            <p>
+              Manage courses, rooms, class schedules, and school events.
+            </p>
           </div>
         </header>
 
@@ -264,6 +309,16 @@ export default function SchoolPage() {
             }}
           >
             Weekly timetable
+          </button>
+          <button
+            type="button"
+            className={`cybrez-button ${activeTab === "events" ? "cybrez-button-primary" : "cybrez-button-secondary"}`}
+            onClick={() => {
+              setActiveTab("events");
+              cancelEdit();
+            }}
+          >
+            Events
           </button>
         </nav>
 
@@ -504,6 +559,55 @@ export default function SchoolPage() {
                     : "No classes are assigned to you this week."
                 }
               />
+            )}
+          </section>
+        )}
+
+        {activeTab === "events" && (
+          <section className="cybrez-card" style={{ padding: "1.25rem" }}>
+            <h2>School events</h2>
+            {canManage && (
+              <EventForm
+                event={editingEvent}
+                saving={saveEvent.isPending}
+                onSave={(data) => saveEvent.mutate(data)}
+                onCancel={cancelEdit}
+              />
+            )}
+            {eventsQuery.isLoading ? (
+              <p>Loading school events...</p>
+            ) : eventsQuery.isError ? (
+              <p className="cybrez-service-error" role="alert">
+                Unable to load school events.
+              </p>
+            ) : eventsQuery.data?.length ? (
+              <ul>
+                {eventsQuery.data.map((event) => (
+                  <li
+                    key={event.public_id}
+                    style={{ margin: "0.75rem 0" }}
+                  >
+                    <strong>{event.title}</strong>
+                    {" · "}
+                    {new Date(`${event.event_date}T00:00:00`).toLocaleDateString()}
+                    {" · "}
+                    {event.event_time.slice(0, 5)}
+                    {" · "}
+                    {event.place}
+                    {canManage && (
+                      <button
+                        type="button"
+                        className="cybrez-button cybrez-button-ghost"
+                        onClick={() => editEvent(event)}
+                      >
+                        Edit
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No events have been added.</p>
             )}
           </section>
         )}

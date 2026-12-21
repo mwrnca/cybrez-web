@@ -2,6 +2,55 @@ import { useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "@/contexts/useAuth";
+import { isNetworkError } from "@/utils/errorUtils";
+
+function getRegistrationErrorMessage(error: unknown): string {
+  if (isNetworkError(error)) {
+    return "Unable to connect to CYBREZ. Check your connection and try again.";
+  }
+
+  if (typeof error !== "object" || error === null || !("response" in error)) {
+    return "Registration failed. Please try again.";
+  }
+
+  const response = error.response;
+  if (typeof response !== "object" || response === null || !("data" in response)) {
+    return "Registration failed. Please try again.";
+  }
+
+  const data = response.data;
+  if (typeof data !== "object" || data === null || !("detail" in data)) {
+    return "Registration failed. Please try again.";
+  }
+
+  const detail = data.detail;
+  if (typeof detail === "string") {
+    return detail;
+  }
+
+  if (Array.isArray(detail)) {
+    const hasShortPasswordError = detail.some((item) => {
+      if (typeof item !== "object" || item === null || !("loc" in item)) {
+        return false;
+      }
+
+      return (
+        Array.isArray(item.loc) &&
+        item.loc.includes("password") &&
+        "type" in item &&
+        item.type === "string_too_short"
+      );
+    });
+
+    if (hasShortPasswordError) {
+      return "Password must be at least 8 characters long.";
+    }
+
+    return "Please check the information you entered.";
+  }
+
+  return "Registration failed. Please try again.";
+}
 
 export default function RegisterPage() {
   const { register, authenticated } = useAuth();
@@ -34,11 +83,7 @@ export default function RegisterPage() {
         password,
       });
     } catch (err) {
-      setError(
-        typeof err === "object" && err !== null && "response" in err
-          ? String((err as { response?: { data?: { detail?: string } } }).response?.data?.detail ?? "Registration failed.")
-          : "Registration failed."
-      );
+      setError(getRegistrationErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -131,6 +176,9 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
+            <small style={{ color: "var(--color-text-muted)" }}>
+              Use at least 8 characters.
+            </small>
           </div>
 
           <button

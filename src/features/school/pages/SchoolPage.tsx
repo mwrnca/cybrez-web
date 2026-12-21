@@ -9,6 +9,7 @@ import { useMembers } from "@/features/memberships/hooks";
 import { useOrganization } from "@/hooks/useOrganization";
 import { formatUserFacingError } from "@/utils/errorUtils";
 import ScheduleForm from "../components/ScheduleForm";
+import WeeklyTimetable from "../components/WeeklyTimetable";
 import {
   createSchoolSchedule,
   createSchoolCourse,
@@ -41,7 +42,7 @@ export default function SchoolPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] =
-    useState<"rooms" | "courses" | "schedule">("rooms");
+    useState<"rooms" | "courses" | "schedule" | "timetable">("rooms");
   const [roomName, setRoomName] = useState("");
   const [editingRoom, setEditingRoom] = useState<SchoolRoom | null>(null);
   const [courseName, setCourseName] = useState("");
@@ -72,7 +73,7 @@ export default function SchoolPage() {
     enabled: organization?.organization_type === "school",
   });
   const schedulesQuery = useQuery({
-    queryKey: ["school-schedules", organizationId],
+    queryKey: ["school-schedules", organizationId, user?.public_id],
     queryFn: () => getSchoolSchedules(organizationId!),
     enabled: organization?.organization_type === "school",
   });
@@ -220,7 +221,10 @@ export default function SchoolPage() {
           </div>
         </header>
 
-        <nav aria-label="School resources" className="cybrez-section-header">
+        <nav
+          aria-label="School resources"
+          className="cybrez-section-header school-resource-tabs"
+        >
           <button
             type="button"
             className={`cybrez-button ${activeTab === "rooms" ? "cybrez-button-primary" : "cybrez-button-secondary"}`}
@@ -250,6 +254,16 @@ export default function SchoolPage() {
             }}
           >
             Class schedule
+          </button>
+          <button
+            type="button"
+            className={`cybrez-button ${activeTab === "timetable" ? "cybrez-button-primary" : "cybrez-button-secondary"}`}
+            onClick={() => {
+              setActiveTab("timetable");
+              cancelEdit();
+            }}
+          >
+            Weekly timetable
           </button>
         </nav>
 
@@ -468,6 +482,28 @@ export default function SchoolPage() {
               </ul>
             ) : (
               <p>No classes have been scheduled.</p>
+            )}
+          </section>
+        )}
+
+        {activeTab === "timetable" && (
+          <section className="cybrez-card" style={{ padding: "1.25rem" }}>
+            {schedulesQuery.isLoading ? (
+              <p>Loading weekly timetable...</p>
+            ) : schedulesQuery.isError ? (
+              <p className="cybrez-service-error" role="alert">
+                Unable to load the weekly timetable.
+              </p>
+            ) : (
+              <WeeklyTimetable
+                schedules={schedulesQuery.data ?? []}
+                showLecturers={canManage}
+                emptyMessage={
+                  canManage
+                    ? "No classes have been scheduled yet."
+                    : "No classes are assigned to you this week."
+                }
+              />
             )}
           </section>
         )}

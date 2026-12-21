@@ -5,6 +5,7 @@ export interface Notification {
   message: string;
   type?: string | null;
   reference_id?: string | null;
+  invitation_accepted?: boolean | null;
   is_read: boolean;
   created_at: string;
 }

@@ -68,7 +68,9 @@ export default function NotificationsList({
         const isInvitation =
           notification.type === "invitation" && !!notification.reference_id;
         const invitationId = notification.reference_id ?? "";
-        const alreadyAccepted = acceptedTokens.includes(invitationId);
+        const alreadyAccepted =
+          notification.invitation_accepted === true ||
+          acceptedTokens.includes(invitationId);
         const isAccepting = acceptingToken === invitationId;
 
         const icon = TYPE_ICONS[notification.type ?? ""] ?? DEFAULT_ICON;

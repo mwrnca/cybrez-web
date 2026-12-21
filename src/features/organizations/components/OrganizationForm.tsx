@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type {
   CreateOrganizationRequest,
   Organization,
+  OrganizationType,
 } from "@/types/organization";
 
 type Props = {
@@ -22,6 +23,8 @@ export default function OrganizationForm({
   const [description, setDescription] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [directoryVisible, setDirectoryVisible] = useState(false);
+  const [organizationType, setOrganizationType] =
+    useState<OrganizationType>("general");
 
   useEffect(() => {
     if (initialData) {
@@ -29,11 +32,13 @@ export default function OrganizationForm({
       setDescription(initialData.description ?? "");
       setLogoUrl(initialData.logo_url ?? "");
       setDirectoryVisible(initialData.is_directory_visible);
+      setOrganizationType(initialData.organization_type);
     } else {
       setName("");
       setDescription("");
       setLogoUrl("");
       setDirectoryVisible(false);
+      setOrganizationType("general");
     }
   }, [initialData]);
 
@@ -42,6 +47,7 @@ export default function OrganizationForm({
 
     await onSubmit({
       name,
+      organization_type: organizationType,
       description,
       logo_url: logoUrl || null,
       is_directory_visible: directoryVisible,
@@ -52,6 +58,7 @@ export default function OrganizationForm({
       setDescription("");
       setLogoUrl("");
       setDirectoryVisible(false);
+      setOrganizationType("general");
     }
   }
 
@@ -80,6 +87,36 @@ export default function OrganizationForm({
             ? "Update your organization details."
             : "Create a workspace for your team."}
         </p>
+      </div>
+
+      <div>
+        <label
+          htmlFor="organization-type"
+          style={{ display: "block", marginBottom: "0.4rem", fontWeight: 600 }}
+        >
+          Organization type
+        </label>
+        <select
+          id="organization-type"
+          className="cybrez-input"
+          value={organizationType}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (
+              value === "general" ||
+              value === "school" ||
+              value === "hotel" ||
+              value === "logistics"
+            ) {
+              setOrganizationType(value);
+            }
+          }}
+        >
+          <option value="general">General</option>
+          <option value="school">School</option>
+          <option value="hotel">Hotel</option>
+          <option value="logistics">Logistics</option>
+        </select>
       </div>
 
       <div>

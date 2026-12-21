@@ -100,6 +100,14 @@ export default function Sidebar() {
 
   const organizationItems = organization
     ? [
+      ...(organization.organization_type === "school"
+        ? [
+            {
+              to: `/organizations/${organization.public_id}/school`,
+              label: "School",
+            },
+          ]
+        : []),
         {
           to: `/organizations/${organization.public_id}/projects`,
           label: "Projects",
@@ -193,6 +201,8 @@ export default function Sidebar() {
                 icon={
                   item.label === "Projects"
                     ? "briefcase"
+                    : item.label === "School"
+                      ? "building"
                     : item.label === "Members"
                       ? "users"
                       : item.label === "Invitations"

@@ -1,9 +1,11 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { OrganizationType } from "@/types/organization";
 
 export interface ActiveOrganization {
   public_id: string;
   name: string;
+  organization_type?: OrganizationType;
 }
 
 interface OrganizationStore {

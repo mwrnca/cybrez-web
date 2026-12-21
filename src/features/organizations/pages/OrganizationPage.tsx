@@ -48,6 +48,7 @@ export default function OrganizationPage() {
       setOrganization({
         public_id: organization.public_id,
         name: organization.name,
+        organization_type: organization.organization_type,
       });
     }
   }, [organization, setOrganization]);
@@ -161,6 +162,23 @@ export default function OrganizationPage() {
           </div>
 
           <div className="cybrez-organization-actions">
+            {organization?.organization_type === "school" && (
+              <button
+                className="cybrez-organization-action cybrez-card"
+                onClick={() =>
+                  navigate(
+                    `/organizations/${organization.public_id}/school`
+                  )
+                }
+              >
+                <span className="cybrez-action-icon">S</span>
+                <div>
+                  <h3>School</h3>
+                  <p>Open the school timetable module.</p>
+                </div>
+              </button>
+            )}
+
             <button
               className="cybrez-organization-action cybrez-card"
               onClick={() =>

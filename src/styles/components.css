@@ -775,6 +775,56 @@
   gap: var(--space-6);
 }
 
+.cybrez-my-day {
+  padding: var(--space-5);
+  background: var(--gradient-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.cybrez-my-day-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4);
+}
+
+.cybrez-my-day-card {
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.cybrez-my-day-card h3 {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-base);
+}
+
+.cybrez-my-day-card ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cybrez-my-day-card li {
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.cybrez-my-day-card li span,
+.cybrez-my-day-empty {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.cybrez-my-day-error {
+  color: var(--color-danger, #ef4444);
+}
+
 .cybrez-dashboard-header {
   display: flex;
   align-items: flex-end;

@@ -2,6 +2,7 @@ import PageState from "@/components/PageState";
 
 import {
   DashboardStats,
+  MyDaySection,
   TasksByStatusCard,
   ProjectCountsCard,
   TasksPerMonthCard,
@@ -9,6 +10,7 @@ import {
 
 import {
   useDashboardStats,
+  useMyDay,
   useTasksByStatus,
   useProjectCounts,
   useTasksPerMonth,
@@ -16,6 +18,7 @@ import {
 
 export default function DashboardPage() {
   const stats = useDashboardStats();
+  const myDay = useMyDay();
 
   const tasksByStatus = useTasksByStatus();
   const projectCounts = useProjectCounts();
@@ -36,14 +39,17 @@ export default function DashboardPage() {
       <div className="cybrez-dashboard">
         <header className="cybrez-dashboard-header">
           <div>
-            <h1>Dashboard</h1>
+            <h1>My Day</h1>
 
-            <p>
-              Keep your workspace moving from a
-              single view.
-            </p>
+            <p>See your tasks, classes, and notifications for today.</p>
           </div>
         </header>
+
+        <MyDaySection
+          isLoading={myDay.isLoading}
+          error={myDay.isError ? myDay.error : undefined}
+          data={myDay.data}
+        />
 
         <DashboardStats
           stats={stats.data!}

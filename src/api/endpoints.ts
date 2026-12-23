@@ -87,6 +87,7 @@ const ENDPOINTS = {
   },
 
   dashboard: {
+    myDay: "/dashboard/my-day",
     stats: "/dashboard/stats",
     tasksByStatus: "/dashboard/tasks-by-status",
     projectCounts: "/dashboard/project-counts",

@@ -7,6 +7,14 @@ import type {
   ProjectCount,
   TasksPerMonth,
 } from "../types/dashboard";
+import type { MyDayData } from "../types/myDay";
+
+export async function getMyDay() {
+  const response = await api.get<MyDayData>(
+    ENDPOINTS.dashboard.myDay,
+  );
+  return response.data;
+}
 
 export async function getDashboardStats() {
   const response =

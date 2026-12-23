@@ -2,6 +2,11 @@
 
 ## What works
 
+- The dashboard's My Day area shows assigned overdue and due-today tasks, a
+  lecturer's classes scheduled for today, and up to ten unread notifications.
+- My Day adapts to phone widths and includes loading, error, and empty states.
+- "Today" follows the server's local date; school timetables are recurring by
+  weekday rather than individual class dates.
 - Organizations can be General, School, Hotel, or Logistics. Old organizations stay General.
 - Only School organizations show the School area.
 - School owners and admins can add, edit, and list rooms and courses.

@@ -16,6 +16,12 @@
 - Owners and admins can add and edit school events. All school members can view them.
 - School data is private to members of that organization.
 - The school database changes were tested by upgrading a new, temporary database. The temporary database was removed; the `cybrez` database was not dropped.
+- School memberships can now use a non-managing Student role. Admins and
+  lecturers can invite students with an acceptance link and enroll students in
+  courses. Student pages show only enrolled courses, their weekly timetable,
+  and upcoming school events.
+- Student invites currently require an existing CYBREZ account. Sending
+  invitations through direct messages is not implemented yet.
 
 ## What is not included yet
 

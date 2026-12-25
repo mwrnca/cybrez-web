@@ -18,6 +18,13 @@ export interface SchoolCourse {
   updated_at: string;
 }
 
+export interface SchoolCourseEnrollment {
+  public_id: string;
+  course_id: string;
+  student_id: string;
+  created_at: string;
+}
+
 export interface SchoolSchedule {
   public_id: string;
   organization_id: string;
@@ -117,6 +124,18 @@ export async function createSchoolCourse(
   const response = await api.post<SchoolCourse>(
     `/organizations/${organizationId}/school/courses`,
     data,
+  );
+  return response.data;
+}
+
+export async function enrollSchoolStudent(
+  organizationId: string,
+  courseId: string,
+  studentId: string,
+): Promise<SchoolCourseEnrollment> {
+  const response = await api.post<SchoolCourseEnrollment>(
+    `/organizations/${organizationId}/school/courses/${courseId}/students`,
+    { student_id: studentId },
   );
   return response.data;
 }

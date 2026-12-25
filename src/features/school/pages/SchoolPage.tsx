@@ -6,6 +6,10 @@ import PageState from "@/components/PageState";
 import { useAuth } from "@/contexts/useAuth";
 import { getOrganization } from "@/features/organizations/api/organizationsApi";
 import { useMembers } from "@/features/memberships/hooks";
+import {
+  createInvitation,
+  getInvitationLink,
+} from "@/features/invitations/api/invitationsApi";
 import { useOrganization } from "@/hooks/useOrganization";
 import { formatUserFacingError } from "@/utils/errorUtils";
 import EventForm from "../components/EventForm";
@@ -20,6 +24,7 @@ import {
   getSchoolEvents,
   getSchoolRooms,
   getSchoolSchedules,
+  enrollSchoolStudent,
   updateSchoolSchedule,
   updateSchoolCourse,
   updateSchoolEvent,
@@ -49,7 +54,7 @@ export default function SchoolPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] =
     useState<
-      "rooms" | "courses" | "schedule" | "timetable" | "events"
+      "rooms" | "courses" | "schedule" | "timetable" | "events" | "students"
     >("rooms");
   const [roomName, setRoomName] = useState("");
   const [editingRoom, setEditingRoom] = useState<SchoolRoom | null>(null);
@@ -60,6 +65,8 @@ export default function SchoolPage() {
     useState<SchoolSchedule | null>(null);
   const [editingEvent, setEditingEvent] = useState<SchoolEvent | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [studentEmail, setStudentEmail] = useState("");
+  const [studentInviteLink, setStudentInviteLink] = useState<string | null>(null);
 
   const {
     data: organization,
@@ -70,6 +77,50 @@ export default function SchoolPage() {
     queryKey: ["organization", organizationId],
     queryFn: () => getOrganization(organizationId!),
     enabled: !!organizationId,
+  });
+
+  const enrollStudent = useMutation({
+    mutationFn: ({
+      courseId,
+      studentId,
+    }: {
+      courseId: string;
+      studentId: string;
+    }) => enrollSchoolStudent(organizationId!, courseId, studentId),
+    onSuccess: async () => {
+      await Promise.all([invalidateCourses(), invalidateSchedules()]);
+      setActionError(null);
+    },
+    onError: (error) =>
+      setActionError(
+        formatUserFacingError(error, "Unable to enroll this student."),
+      ),
+  });
+
+  const inviteStudent = useMutation({
+    mutationFn: (email: string) =>
+      createInvitation(organizationId!, { email, role: "student" }),
+    onSuccess: async (invitation) => {
+      setStudentEmail("");
+      setActionError(null);
+      try {
+        const { acceptance_url: link } = await getInvitationLink(
+          invitation.public_id,
+        );
+        setStudentInviteLink(link);
+      } catch (error) {
+        setActionError(
+          formatUserFacingError(
+            error,
+            "The invitation was created, but its link could not be loaded.",
+          ),
+        );
+      }
+    },
+    onError: (error) =>
+      setActionError(
+        formatUserFacingError(error, "Unable to invite this student."),
+      ),
   });
   const eventsQuery = useQuery({
     queryKey: ["school-events", organizationId],
@@ -99,6 +150,7 @@ export default function SchoolPage() {
     (member) => member.user_id === user?.public_id,
   )?.role;
   const canManage = myRole === "owner" || myRole === "admin";
+  const canInviteStudents = canManage || myRole === "employee";
 
   useEffect(() => {
     if (!organization || organization.organization_type !== "school") {
@@ -207,6 +259,81 @@ export default function SchoolPage() {
 
   if (organization && organization.organization_type !== "school") {
     return <Navigate to={`/organizations/${organizationId}`} replace />;
+  }
+
+  if (myRole === "student") {
+    return (
+      <PageState
+        loading={isLoading}
+        error={isError ? error : undefined}
+        empty={!organization}
+        loadingMessage="Loading school..."
+        emptyMessage="School not found."
+      >
+        <div className="cybrez-page">
+          <header className="cybrez-page-header">
+            <div>
+              <span className="cybrez-badge">School</span>
+              <h1>My schedule</h1>
+              <p>{organization?.name}</p>
+            </div>
+          </header>
+          {coursesQuery.isLoading || schedulesQuery.isLoading ? (
+            <p role="status">Loading your courses and schedule...</p>
+          ) : coursesQuery.isError || schedulesQuery.isError ? (
+            <p className="cybrez-service-error" role="alert">
+              Unable to load your courses or schedule.
+            </p>
+          ) : (
+            <>
+              <section className="cybrez-card" style={{ padding: "1.25rem" }}>
+                <h2>My courses</h2>
+                {coursesQuery.data?.length ? (
+                  <ul>
+                    {coursesQuery.data.map((course) => (
+                      <li key={course.public_id}>
+                        {course.name} — {course.lecturer_name}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>You are not enrolled in any courses yet.</p>
+                )}
+              </section>
+              <section className="cybrez-card" style={{ padding: "1.25rem" }}>
+                <h2>My weekly timetable</h2>
+                <WeeklyTimetable
+                  schedules={schedulesQuery.data ?? []}
+                  showLecturers={false}
+                  emptyMessage="There are no classes in your timetable yet."
+                />
+              </section>
+              <section className="cybrez-card" style={{ padding: "1.25rem" }}>
+                <h2>Upcoming school events</h2>
+                {eventsQuery.isLoading ? (
+                  <p>Loading events...</p>
+                ) : eventsQuery.isError ? (
+                  <p className="cybrez-service-error" role="alert">
+                    Unable to load upcoming events.
+                  </p>
+                ) : eventsQuery.data?.length ? (
+                  <ul>
+                    {eventsQuery.data.map((event) => (
+                      <li key={event.public_id}>
+                        {event.event_date} {event.event_time.slice(0, 5)} —{" "}
+                        {event.title} ({event.place})
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>There are no upcoming events.</p>
+                )}
+              </section>
+            </>
+          )}
+        </div>
+      </PageState>
+    );
   }
 
   function editRoom(room: SchoolRoom) {
@@ -320,6 +447,16 @@ export default function SchoolPage() {
           >
             Events
           </button>
+          <button
+            type="button"
+            className={`cybrez-button ${activeTab === "students" ? "cybrez-button-primary" : "cybrez-button-secondary"}`}
+            onClick={() => {
+              setActiveTab("students");
+              cancelEdit();
+            }}
+          >
+            Students
+          </button>
         </nav>
 
         {membersQuery.isError && (
@@ -398,6 +535,56 @@ export default function SchoolPage() {
           </section>
         )}
 
+        {activeTab === "students" && (
+          <section className="cybrez-card" style={{ padding: "1.25rem" }}>
+            <h2>Students</h2>
+            <p>Invite a student with a link, then enroll them in a course.</p>
+            {canInviteStudents && (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  inviteStudent.mutate(studentEmail);
+                }}
+                style={{ display: "flex", gap: "0.75rem", margin: "1rem 0" }}
+              >
+                <input
+                  className="cybrez-input"
+                  aria-label="Student email"
+                  type="email"
+                  placeholder="student@example.com"
+                  value={studentEmail}
+                  onChange={(event) => setStudentEmail(event.target.value)}
+                  required
+                />
+                <button
+                  className="cybrez-button cybrez-button-primary"
+                  type="submit"
+                  disabled={inviteStudent.isPending}
+                >
+                  {inviteStudent.isPending ? "Creating link..." : "Create student invite"}
+                </button>
+              </form>
+            )}
+            {studentInviteLink && (
+              <p>
+                Invitation link:{" "}
+                <a href={studentInviteLink}>{studentInviteLink}</a>
+              </p>
+            )}
+            {membersQuery.data?.filter((member) => member.role === "student").length ? (
+              <ul>
+                {membersQuery.data
+                  .filter((member) => member.role === "student")
+                  .map((student) => (
+                    <li key={student.user_id}>{student.user_full_name}</li>
+                  ))}
+              </ul>
+            ) : (
+              <p>No students have joined this school yet.</p>
+            )}
+          </section>
+        )}
+
         {activeTab === "courses" && (
           <section className="cybrez-card" style={{ padding: "1.25rem" }}>
             <h2>Courses</h2>
@@ -462,6 +649,46 @@ export default function SchoolPage() {
                 {coursesQuery.data.map((course) => (
                   <li key={course.public_id} style={{ margin: "0.75rem 0" }}>
                     {course.name} — {course.lecturer_name}
+                    {(canManage || course.lecturer_id === user?.public_id) && (
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          const form = new FormData(event.currentTarget);
+                          const studentId = String(form.get("student_id") ?? "");
+                          if (studentId) {
+                            enrollStudent.mutate({
+                              courseId: course.public_id,
+                              studentId,
+                            });
+                          }
+                        }}
+                        style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}
+                      >
+                        <select
+                          className="cybrez-input"
+                          name="student_id"
+                          aria-label={`Student to enroll in ${course.name}`}
+                          defaultValue=""
+                          required
+                        >
+                          <option value="" disabled>Select a student</option>
+                          {membersQuery.data
+                            ?.filter((member) => member.role === "student")
+                            .map((member) => (
+                              <option key={member.user_id} value={member.user_id}>
+                                {member.user_full_name}
+                              </option>
+                            ))}
+                        </select>
+                        <button
+                          className="cybrez-button cybrez-button-secondary"
+                          type="submit"
+                          disabled={enrollStudent.isPending}
+                        >
+                          Enroll
+                        </button>
+                      </form>
+                    )}
                     {canManage && (
                       <button
                         type="button"

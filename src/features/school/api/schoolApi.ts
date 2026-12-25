@@ -25,6 +25,12 @@ export interface SchoolCourseEnrollment {
   created_at: string;
 }
 
+export interface SchoolStudentDirectInvite {
+  invitation_id: string;
+  acceptance_url: string;
+  conversation_id: string;
+}
+
 export interface SchoolSchedule {
   public_id: string;
   organization_id: string;
@@ -136,6 +142,17 @@ export async function enrollSchoolStudent(
   const response = await api.post<SchoolCourseEnrollment>(
     `/organizations/${organizationId}/school/courses/${courseId}/students`,
     { student_id: studentId },
+  );
+  return response.data;
+}
+
+export async function inviteSchoolStudentByDirectMessage(
+  organizationId: string,
+  email: string,
+): Promise<SchoolStudentDirectInvite> {
+  const response = await api.post<SchoolStudentDirectInvite>(
+    `/organizations/${organizationId}/school/invitations/direct-message`,
+    { email },
   );
   return response.data;
 }

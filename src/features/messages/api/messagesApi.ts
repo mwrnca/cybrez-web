@@ -3,7 +3,7 @@ import ENDPOINTS from "@/api/endpoints";
 
 export interface ConversationSummary {
   public_id: string;
-  service_offering_id: string;
+  service_offering_id: string | null;
   service_title: string;
   other_user_id: string;
   other_user_name: string;

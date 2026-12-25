@@ -62,7 +62,7 @@ export default function MessagesPage() {
     <div className="cybrez-page">
       <main className="cybrez-messages-page">
         <header className="cybrez-page-header">
-          <div><span className="cybrez-badge">Messages</span><h1>Conversations</h1><p>Private chats about services in the directory.</p></div>
+          <div><span className="cybrez-badge">Messages</span><h1>Conversations</h1><p>Private chats about services and school invitations.</p></div>
         </header>
         <div className="cybrez-message-layout">
           <aside
@@ -91,7 +91,9 @@ export default function MessagesPage() {
               {activeConversation ? (
                 <header className="cybrez-message-thread-header">
                   <div><strong>{activeConversation.other_user_name}</strong><span>{activeConversation.service_title}</span></div>
-                  <Link to={`/directory/services/${activeConversation.service_offering_id}`}>View service</Link>
+                  {activeConversation.service_offering_id && (
+                    <Link to={`/directory/services/${activeConversation.service_offering_id}`}>View service</Link>
+                  )}
                 </header>
               ) : <p className="cybrez-directory-muted">Conversation unavailable.</p>}
               <div className="cybrez-message-history">

@@ -25,6 +25,7 @@ import {
   getSchoolRooms,
   getSchoolSchedules,
   enrollSchoolStudent,
+  inviteSchoolStudentByDirectMessage,
   updateSchoolSchedule,
   updateSchoolCourse,
   updateSchoolEvent,
@@ -120,6 +121,20 @@ export default function SchoolPage() {
     onError: (error) =>
       setActionError(
         formatUserFacingError(error, "Unable to invite this student."),
+      ),
+  });
+  const inviteStudentByDirectMessage = useMutation({
+    mutationFn: (email: string) =>
+      inviteSchoolStudentByDirectMessage(organizationId!, email),
+    onSuccess: async (result) => {
+      setStudentEmail("");
+      setActionError(null);
+      setStudentInviteLink(result.acceptance_url);
+      await queryClient.invalidateQueries({ queryKey: ["conversations"] });
+    },
+    onError: (error) =>
+      setActionError(
+        formatUserFacingError(error, "Unable to send the student invitation."),
       ),
   });
   const eventsQuery = useQuery({
@@ -562,6 +577,16 @@ export default function SchoolPage() {
                   disabled={inviteStudent.isPending}
                 >
                   {inviteStudent.isPending ? "Creating link..." : "Create student invite"}
+                </button>
+                <button
+                  className="cybrez-button cybrez-button-secondary"
+                  type="button"
+                  onClick={() => inviteStudentByDirectMessage.mutate(studentEmail)}
+                  disabled={!studentEmail || inviteStudentByDirectMessage.isPending}
+                >
+                  {inviteStudentByDirectMessage.isPending
+                    ? "Sending message..."
+                    : "Invite by direct message"}
                 </button>
               </form>
             )}

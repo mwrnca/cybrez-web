@@ -1,0 +1,488 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { formatUserFacingError } from "@/utils/errorUtils";
+import {
+  createSchoolAssignment,
+  downloadSchoolSubmissionVersion,
+  getMySchoolSubmission,
+  getSchoolAssignments,
+  getSchoolSubmissions,
+  submitSchoolAssignment,
+  updateSchoolSubmissionFeedback,
+  type SchoolAssignment,
+  type SchoolCourse,
+  type SchoolSubmissionListItem,
+} from "../api/schoolApi";
+
+type Props = {
+  organizationId: string;
+  courses: SchoolCourse[];
+  student: boolean;
+  canManage: boolean;
+  userId?: string;
+};
+
+function AssignmentCourseSection({
+  organizationId,
+  course,
+  student,
+  canManage,
+  userId,
+}: {
+  organizationId: string;
+  course: SchoolCourse;
+  student: boolean;
+  canManage: boolean;
+  userId?: string;
+}) {
+  const queryClient = useQueryClient();
+  const [creating, setCreating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const assignmentsQuery = useQuery({
+    queryKey: ["school-assignments", organizationId, course.public_id],
+    queryFn: () => getSchoolAssignments(organizationId, course.public_id),
+  });
+  const createAssignment = useMutation({
+    mutationFn: (data: {
+      title: string;
+      instructions: string;
+      due_at: string;
+      allowed_file_types: string[];
+      max_file_size_bytes: number;
+    }) => createSchoolAssignment(organizationId, course.public_id, data),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["school-assignments", organizationId, course.public_id],
+      });
+      setCreating(false);
+      setErrorMessage(null);
+    },
+    onError: (error) =>
+      setErrorMessage(
+        formatUserFacingError(error, "Unable to create the assignment."),
+      ),
+  });
+
+  const canCreate = canManage || course.lecturer_id === userId;
+
+  return (
+    <section className="cybrez-card" style={{ padding: "1.25rem" }}>
+      <header className="cybrez-section-header">
+        <div>
+          <h3>{course.name}</h3>
+          {!student && <p>Lecturer: {course.lecturer_name}</p>}
+        </div>
+        {canCreate && (
+          <button
+            type="button"
+            className="cybrez-button cybrez-button-secondary"
+            onClick={() => setCreating((value) => !value)}
+          >
+            {creating ? "Cancel" : "Create assignment"}
+          </button>
+        )}
+      </header>
+
+      {creating && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = new FormData(event.currentTarget);
+            const dueValue = String(form.get("due_at") ?? "");
+            const maxSizeMb = Number(form.get("max_size_mb"));
+            const allowedTypes = String(form.get("file_types") ?? "")
+              .split(",")
+              .map((type) => type.trim().toLowerCase())
+              .filter(Boolean);
+            createAssignment.mutate({
+              title: String(form.get("title") ?? ""),
+              instructions: String(form.get("instructions") ?? ""),
+              due_at: new Date(dueValue).toISOString(),
+              allowed_file_types: allowedTypes,
+              max_file_size_bytes: Math.round(maxSizeMb * 1024 * 1024),
+            });
+          }}
+          style={{ display: "grid", gap: "0.75rem", margin: "1rem 0" }}
+        >
+          <input
+            className="cybrez-input"
+            name="title"
+            aria-label="Assignment title"
+            placeholder="Assignment title"
+            maxLength={200}
+            required
+          />
+          <textarea
+            className="cybrez-input"
+            name="instructions"
+            aria-label="Assignment instructions"
+            placeholder="Instructions"
+            rows={4}
+            required
+          />
+          <label>
+            Due date and time
+            <input
+              className="cybrez-input"
+              name="due_at"
+              type="datetime-local"
+              required
+            />
+          </label>
+          <label>
+            Allowed file types (comma-separated)
+            <input
+              className="cybrez-input"
+              name="file_types"
+              defaultValue="pdf, docx, txt"
+              required
+            />
+          </label>
+          <label>
+            Maximum file size (MB)
+            <input
+              className="cybrez-input"
+              name="max_size_mb"
+              type="number"
+              min="0.01"
+              max="100"
+              step="0.01"
+              defaultValue="10"
+              required
+            />
+          </label>
+          <button
+            type="submit"
+            className="cybrez-button cybrez-button-primary"
+            disabled={createAssignment.isPending}
+          >
+            {createAssignment.isPending ? "Creating..." : "Save assignment"}
+          </button>
+        </form>
+      )}
+
+      {errorMessage && (
+        <p className="cybrez-service-error" role="alert">
+          {errorMessage}
+        </p>
+      )}
+      {assignmentsQuery.isLoading ? (
+        <p>Loading assignments...</p>
+      ) : assignmentsQuery.isError ? (
+        <p className="cybrez-service-error" role="alert">
+          Unable to load this course's assignments.
+        </p>
+      ) : assignmentsQuery.data?.length ? (
+        <ul style={{ display: "grid", gap: "0.75rem", padding: 0 }}>
+          {assignmentsQuery.data.map((assignment) => (
+            <li key={assignment.public_id} style={{ listStyle: "none" }}>
+              <AssignmentCard
+                organizationId={organizationId}
+                assignment={assignment}
+                student={student}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No assignments have been created for this course.</p>
+      )}
+    </section>
+  );
+}
+
+function AssignmentCard({
+  organizationId,
+  assignment,
+  student,
+}: {
+  organizationId: string;
+  assignment: SchoolAssignment;
+  student: boolean;
+}) {
+  const queryClient = useQueryClient();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const submissionQuery = useQuery({
+    queryKey: ["my-school-submission", organizationId, assignment.public_id],
+    queryFn: () => getMySchoolSubmission(organizationId, assignment.public_id),
+    enabled: student,
+  });
+  const rosterQuery = useQuery({
+    queryKey: ["school-submissions", organizationId, assignment.public_id],
+    queryFn: () => getSchoolSubmissions(organizationId, assignment.public_id),
+    enabled: !student,
+  });
+  const submitFile = useMutation({
+    mutationFn: (file: File) =>
+      submitSchoolAssignment(organizationId, assignment.public_id, file),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["my-school-submission", organizationId, assignment.public_id],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["school-assignments", organizationId, assignment.course_id],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["school-submissions", organizationId, assignment.public_id],
+        }),
+      ]);
+      setErrorMessage(null);
+    },
+    onError: (error) =>
+      setErrorMessage(
+        formatUserFacingError(error, "Unable to submit this file."),
+      ),
+  });
+  const updateFeedback = useMutation({
+    mutationFn: ({
+      submissionId,
+      feedback,
+      grade,
+    }: {
+      submissionId: string;
+      feedback: string;
+      grade: number | null;
+    }) =>
+      updateSchoolSubmissionFeedback(organizationId, submissionId, {
+        feedback: feedback || null,
+        grade,
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["school-submissions", organizationId, assignment.public_id],
+      });
+      setErrorMessage(null);
+    },
+    onError: (error) =>
+      setErrorMessage(
+        formatUserFacingError(error, "Unable to save feedback and grade."),
+      ),
+  });
+
+  async function download(submissionId: string, versionId: string, filename: string) {
+    try {
+      const file = await downloadSchoolSubmissionVersion(
+        organizationId,
+        submissionId,
+        versionId,
+      );
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(
+        formatUserFacingError(error, "Unable to download this submission."),
+      );
+    }
+  }
+
+  const submission = submissionQuery.data;
+  const canResubmit =
+    !submission || new Date(assignment.due_at).getTime() > Date.now();
+
+  return (
+    <article style={{ borderTop: "1px solid var(--color-border)", paddingTop: "0.75rem" }}>
+      <h4>{assignment.title}</h4>
+      <p>{assignment.instructions}</p>
+      <p>
+        Due {new Date(assignment.due_at).toLocaleString()} · Files:{" "}
+        {assignment.allowed_file_types.join(", ")} · Max{" "}
+        {Math.ceil(assignment.max_file_size_bytes / (1024 * 1024))} MB
+      </p>
+
+      {student ? (
+        submissionQuery.isLoading ? (
+          <p>Loading your submission...</p>
+        ) : submissionQuery.isError ? (
+          <p className="cybrez-service-error" role="alert">
+            Unable to load your submission.
+          </p>
+        ) : (
+          <>
+            <p>
+              Status:{" "}
+              <strong>
+                {submission?.submission_status ?? assignment.submission_status}
+              </strong>
+            </p>
+            {submission?.versions.map((version) => (
+              <button
+                key={version.public_id}
+                type="button"
+                className="cybrez-button cybrez-button-ghost"
+                onClick={() =>
+                  download(
+                    submission.public_id,
+                    version.public_id,
+                    version.original_filename,
+                  )
+                }
+              >
+                Version {version.version_number}: {version.original_filename}
+              </button>
+            ))}
+            {submission?.feedback && <p>Feedback: {submission.feedback}</p>}
+            {submission?.grade && <p>Grade: {submission.grade}</p>}
+            {canResubmit && (
+              <label>
+                {submission ? "Resubmit file" : "Upload submission"}
+                <input
+                  type="file"
+                  accept={assignment.allowed_file_types.join(",")}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) submitFile.mutate(file);
+                    event.target.value = "";
+                  }}
+                  disabled={submitFile.isPending}
+                />
+              </label>
+            )}
+          </>
+        )
+      ) : rosterQuery.isLoading ? (
+        <p>Loading submissions...</p>
+      ) : rosterQuery.isError ? (
+        <p className="cybrez-service-error" role="alert">
+          Unable to load student submissions.
+        </p>
+      ) : (
+        <ul>
+          {rosterQuery.data?.map((row) => (
+            <li key={row.student_id} style={{ margin: "0.75rem 0" }}>
+              <strong>{row.student_name}</strong> — {row.submission_status}
+              {row.latest_version && row.submission_id && (
+                <button
+                  type="button"
+                  className="cybrez-button cybrez-button-ghost"
+                  onClick={() =>
+                    download(
+                      row.submission_id!,
+                      row.latest_version!.public_id,
+                      row.latest_version!.original_filename,
+                    )
+                  }
+                >
+                  Download {row.latest_version.original_filename}
+                </button>
+              )}
+              {row.submission_id && (
+                <StaffFeedbackForm
+                  row={row}
+                  saving={updateFeedback.isPending}
+                  onSave={(feedback, grade) =>
+                    updateFeedback.mutate({
+                      submissionId: row.submission_id!,
+                      feedback,
+                      grade,
+                    })
+                  }
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {errorMessage && (
+        <p className="cybrez-service-error" role="alert">
+          {errorMessage}
+        </p>
+      )}
+    </article>
+  );
+}
+
+function StaffFeedbackForm({
+  row,
+  saving,
+  onSave,
+}: {
+  row: SchoolSubmissionListItem;
+  saving: boolean;
+  onSave: (feedback: string, grade: number | null) => void;
+}) {
+  const [feedback, setFeedback] = useState("");
+  const [grade, setGrade] = useState("");
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave(feedback, grade ? Number(grade) : null);
+      }}
+      style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}
+    >
+      <input
+        className="cybrez-input"
+        aria-label={`Feedback for ${row.student_name}`}
+        placeholder="Feedback"
+        value={feedback}
+        onChange={(event) => setFeedback(event.target.value)}
+      />
+      <input
+        className="cybrez-input"
+        aria-label={`Grade for ${row.student_name}`}
+        type="number"
+        min="0"
+        max="100"
+        step="0.01"
+        placeholder="Grade"
+        value={grade}
+        onChange={(event) => setGrade(event.target.value)}
+      />
+      <button
+        className="cybrez-button cybrez-button-secondary"
+        type="submit"
+        disabled={saving}
+      >
+        Save
+      </button>
+    </form>
+  );
+}
+
+export default function AssignmentsPanel({
+  organizationId,
+  courses,
+  student,
+  canManage,
+  userId,
+}: Props) {
+  const visibleCourses = student
+    ? courses
+    : courses.filter(
+        (course) => canManage || course.lecturer_id === userId,
+      );
+
+  return (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <header>
+        <h2>{student ? "My assignments" : "Course assignments"}</h2>
+        <p>
+          {student
+            ? "Check due dates, submission status, and feedback."
+            : "Create assignments and review course submissions."}
+        </p>
+      </header>
+      {visibleCourses.length ? (
+        visibleCourses.map((course) => (
+          <AssignmentCourseSection
+            key={course.public_id}
+            organizationId={organizationId}
+            course={course}
+            student={student}
+            canManage={canManage}
+            userId={userId}
+          />
+        ))
+      ) : (
+        <p>No courses are available for assignments.</p>
+      )}
+    </div>
+  );
+}

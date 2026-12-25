@@ -13,6 +13,7 @@ import {
 import { useOrganization } from "@/hooks/useOrganization";
 import { formatUserFacingError } from "@/utils/errorUtils";
 import EventForm from "../components/EventForm";
+import AssignmentsPanel from "../components/AssignmentsPanel";
 import ScheduleForm from "../components/ScheduleForm";
 import WeeklyTimetable from "../components/WeeklyTimetable";
 import {
@@ -55,7 +56,13 @@ export default function SchoolPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] =
     useState<
-      "rooms" | "courses" | "schedule" | "timetable" | "events" | "students"
+      "rooms"
+      | "courses"
+      | "schedule"
+      | "timetable"
+      | "events"
+      | "students"
+      | "assignments"
     >("rooms");
   const [roomName, setRoomName] = useState("");
   const [editingRoom, setEditingRoom] = useState<SchoolRoom | null>(null);
@@ -344,6 +351,13 @@ export default function SchoolPage() {
                   <p>There are no upcoming events.</p>
                 )}
               </section>
+              <AssignmentsPanel
+                organizationId={organizationId!}
+                courses={coursesQuery.data ?? []}
+                student
+                canManage={false}
+                userId={user?.public_id}
+              />
             </>
           )}
         </div>
@@ -471,6 +485,16 @@ export default function SchoolPage() {
             }}
           >
             Students
+          </button>
+          <button
+            type="button"
+            className={`cybrez-button ${activeTab === "assignments" ? "cybrez-button-primary" : "cybrez-button-secondary"}`}
+            onClick={() => {
+              setActiveTab("assignments");
+              cancelEdit();
+            }}
+          >
+            Assignments
           </button>
         </nav>
 
@@ -608,6 +632,16 @@ export default function SchoolPage() {
               <p>No students have joined this school yet.</p>
             )}
           </section>
+        )}
+
+        {activeTab === "assignments" && organizationId && (
+          <AssignmentsPanel
+            organizationId={organizationId}
+            courses={coursesQuery.data ?? []}
+            student={false}
+            canManage={canManage}
+            userId={user?.public_id}
+          />
         )}
 
         {activeTab === "courses" && (

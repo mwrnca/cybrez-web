@@ -31,6 +31,55 @@ export interface SchoolStudentDirectInvite {
   conversation_id: string;
 }
 
+export interface SchoolAssignment {
+  public_id: string;
+  organization_id: string;
+  course_id: string;
+  course_name: string;
+  title: string;
+  instructions: string;
+  due_at: string;
+  allowed_file_types: string[];
+  max_file_size_bytes: number;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  submission_status: "submitted" | "late" | "missing" | null;
+  submitted_at: string | null;
+}
+
+export interface SchoolSubmissionVersion {
+  public_id: string;
+  version_number: number;
+  original_filename: string;
+  content_type: string;
+  file_size_bytes: number;
+  uploaded_at: string;
+}
+
+export interface SchoolSubmission {
+  public_id: string;
+  assignment_id: string;
+  student_id: string;
+  student_name: string;
+  student_email: string;
+  submitted_at: string;
+  submission_status: "submitted" | "late";
+  grade: string | null;
+  feedback: string | null;
+  versions: SchoolSubmissionVersion[];
+}
+
+export interface SchoolSubmissionListItem {
+  submission_id: string | null;
+  student_id: string;
+  student_name: string;
+  student_email: string;
+  submission_status: "submitted" | "late" | "missing";
+  submitted_at: string | null;
+  latest_version: SchoolSubmissionVersion | null;
+}
+
 export interface SchoolSchedule {
   public_id: string;
   organization_id: string;
@@ -153,6 +202,92 @@ export async function inviteSchoolStudentByDirectMessage(
   const response = await api.post<SchoolStudentDirectInvite>(
     `/organizations/${organizationId}/school/invitations/direct-message`,
     { email },
+  );
+  return response.data;
+}
+
+export async function createSchoolAssignment(
+  organizationId: string,
+  courseId: string,
+  data: {
+    title: string;
+    instructions: string;
+    due_at: string;
+    allowed_file_types: string[];
+    max_file_size_bytes: number;
+  },
+): Promise<SchoolAssignment> {
+  const response = await api.post<SchoolAssignment>(
+    `/organizations/${organizationId}/school/courses/${courseId}/assignments`,
+    data,
+  );
+  return response.data;
+}
+
+export async function getSchoolAssignments(
+  organizationId: string,
+  courseId: string,
+): Promise<SchoolAssignment[]> {
+  const response = await api.get<SchoolAssignment[]>(
+    `/organizations/${organizationId}/school/courses/${courseId}/assignments`,
+  );
+  return response.data;
+}
+
+export async function getMySchoolSubmission(
+  organizationId: string,
+  assignmentId: string,
+): Promise<SchoolSubmission | null> {
+  const response = await api.get<SchoolSubmission | null>(
+    `/organizations/${organizationId}/school/assignments/${assignmentId}/my-submission`,
+  );
+  return response.data;
+}
+
+export async function submitSchoolAssignment(
+  organizationId: string,
+  assignmentId: string,
+  file: File,
+): Promise<SchoolSubmission> {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await api.post<SchoolSubmission>(
+    `/organizations/${organizationId}/school/assignments/${assignmentId}/submissions`,
+    form,
+  );
+  return response.data;
+}
+
+export async function getSchoolSubmissions(
+  organizationId: string,
+  assignmentId: string,
+): Promise<SchoolSubmissionListItem[]> {
+  const response = await api.get<SchoolSubmissionListItem[]>(
+    `/organizations/${organizationId}/school/assignments/${assignmentId}/submissions`,
+  );
+  return response.data;
+}
+
+export async function updateSchoolSubmissionFeedback(
+  organizationId: string,
+  submissionId: string,
+  data: { feedback: string | null; grade: number | null },
+): Promise<SchoolSubmission> {
+  const response = await api.patch<SchoolSubmission>(
+    `/organizations/${organizationId}/school/submissions/${submissionId}/feedback`,
+    data,
+  );
+  return response.data;
+}
+
+export async function downloadSchoolSubmissionVersion(
+  organizationId: string,
+  submissionId: string,
+  versionId: string,
+): Promise<Blob> {
+  const response = await api.get(
+    `/organizations/${organizationId}/school/submissions/${submissionId}/versions/${versionId}/file`,
+    { responseType: "blob" },
   );
   return response.data;
 }

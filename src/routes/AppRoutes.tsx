@@ -35,6 +35,7 @@ import MembershipsPage from "@/features/memberships/pages/MembershipsPage";
 import ActivityLogPage from "@/features/activity-log/pages/ActivityLogPage";
 import { CommentsPage, CommentPage } from "@/features/comments/pages";
 import NotificationsPage from "@/features/notifications/pages";
+import NotificationPreferencesPage from "@/features/notifications/pages/NotificationPreferencesPage";
 import PersonasPage from "@/features/personas/pages/PersonasPage";
 import MyServicesPage from "@/features/services/pages/MyServicesPage";
 import MessagesPage from "@/features/messages/pages/MessagesPage";
@@ -208,6 +209,17 @@ export default function AppRoutes() {
           <ProtectedRoute>
             <AppShell>
               <NotificationsPage />
+            </AppShell>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/notifications/preferences"
+        element={
+          <ProtectedRoute>
+            <AppShell>
+              <NotificationPreferencesPage />
             </AppShell>
           </ProtectedRoute>
         }

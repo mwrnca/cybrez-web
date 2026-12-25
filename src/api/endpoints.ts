@@ -118,6 +118,7 @@ const ENDPOINTS = {
 
   notifications: {
     list: "/notifications",
+    preferences: "/notifications/preferences",
     read: (notificationId: string) =>
       `/notifications/${notificationId}/read`,
     readAll: "/notifications/read-all",

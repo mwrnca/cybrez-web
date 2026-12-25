@@ -1,7 +1,28 @@
 import api from "@/lib/axios";
 import ENDPOINTS from "@/api/endpoints";
 
-import type { Notification } from "../types/notification";
+import type {
+  Notification,
+  NotificationPreferences,
+  NotificationPreferencesUpdate,
+} from "../types/notification";
+
+export async function getNotificationPreferences() {
+  const response = await api.get<NotificationPreferences>(
+    "/notifications/preferences",
+  );
+  return response.data;
+}
+
+export async function updateNotificationPreferences(
+  updates: NotificationPreferencesUpdate,
+) {
+  const response = await api.patch<NotificationPreferences>(
+    "/notifications/preferences",
+    updates,
+  );
+  return response.data;
+}
 
 export async function getNotifications() {
   const response = await api.get<Notification[]>(ENDPOINTS.notifications.list);

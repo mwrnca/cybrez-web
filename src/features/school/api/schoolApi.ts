@@ -80,6 +80,31 @@ export interface SchoolSubmissionListItem {
   latest_version: SchoolSubmissionVersion | null;
 }
 
+export interface SchoolIntegrityReport {
+  public_id: string;
+  submission_id: string;
+  submission_version_id: string;
+  assignment_id: string;
+  student_id: string;
+  student_name: string;
+  version_number: number;
+  original_filename: string;
+  similarity_percent: string;
+  matching_scope: "same_assignment" | "earlier_school_submission" | null;
+  matching_passages: string[];
+  analysis_status:
+    | "complete"
+    | "incomplete"
+    | "no_text"
+    | "extraction_error";
+  analysis_note: string | null;
+  review_status: "needs_human_review" | "reviewed" | "dismissed";
+  review_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
 export interface SchoolSchedule {
   public_id: string;
   organization_id: string;
@@ -264,6 +289,31 @@ export async function getSchoolSubmissions(
 ): Promise<SchoolSubmissionListItem[]> {
   const response = await api.get<SchoolSubmissionListItem[]>(
     `/organizations/${organizationId}/school/assignments/${assignmentId}/submissions`,
+  );
+  return response.data;
+}
+
+export async function getSchoolIntegrityReports(
+  organizationId: string,
+  assignmentId: string,
+): Promise<SchoolIntegrityReport[]> {
+  const response = await api.get<SchoolIntegrityReport[]>(
+    `/organizations/${organizationId}/school/assignments/${assignmentId}/integrity-reports`,
+  );
+  return response.data;
+}
+
+export async function updateSchoolIntegrityReportReview(
+  organizationId: string,
+  reportId: string,
+  data: {
+    review_status: "reviewed" | "dismissed";
+    review_note: string | null;
+  },
+): Promise<SchoolIntegrityReport> {
+  const response = await api.patch<SchoolIntegrityReport>(
+    `/organizations/${organizationId}/school/integrity-reports/${reportId}`,
+    data,
   );
   return response.data;
 }

@@ -5,13 +5,16 @@ import { formatUserFacingError } from "@/utils/errorUtils";
 import {
   createSchoolAssignment,
   downloadSchoolSubmissionVersion,
+  getSchoolIntegrityReports,
   getMySchoolSubmission,
   getSchoolAssignments,
   getSchoolSubmissions,
   submitSchoolAssignment,
+  updateSchoolIntegrityReportReview,
   updateSchoolSubmissionFeedback,
   type SchoolAssignment,
   type SchoolCourse,
+  type SchoolIntegrityReport,
   type SchoolSubmissionListItem,
 } from "../api/schoolApi";
 
@@ -213,6 +216,12 @@ function AssignmentCard({
     queryFn: () => getSchoolSubmissions(organizationId, assignment.public_id),
     enabled: !student,
   });
+  const integrityReportsQuery = useQuery({
+    queryKey: ["school-integrity-reports", organizationId, assignment.public_id],
+    queryFn: () =>
+      getSchoolIntegrityReports(organizationId, assignment.public_id),
+    enabled: !student,
+  });
   const submitFile = useMutation({
     mutationFn: (file: File) =>
       submitSchoolAssignment(organizationId, assignment.public_id, file),
@@ -258,6 +267,31 @@ function AssignmentCard({
     onError: (error) =>
       setErrorMessage(
         formatUserFacingError(error, "Unable to save feedback and grade."),
+      ),
+  });
+  const reviewIntegrityReport = useMutation({
+    mutationFn: ({
+      reportId,
+      reviewStatus,
+      reviewNote,
+    }: {
+      reportId: string;
+      reviewStatus: "reviewed" | "dismissed";
+      reviewNote: string | null;
+    }) =>
+      updateSchoolIntegrityReportReview(organizationId, reportId, {
+        review_status: reviewStatus,
+        review_note: reviewNote,
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["school-integrity-reports", organizationId, assignment.public_id],
+      });
+      setErrorMessage(null);
+    },
+    onError: (error) =>
+      setErrorMessage(
+        formatUserFacingError(error, "Unable to update the integrity review."),
       ),
   });
 
@@ -353,41 +387,67 @@ function AssignmentCard({
           Unable to load student submissions.
         </p>
       ) : (
-        <ul>
-          {rosterQuery.data?.map((row) => (
-            <li key={row.student_id} style={{ margin: "0.75rem 0" }}>
-              <strong>{row.student_name}</strong> — {row.submission_status}
-              {row.latest_version && row.submission_id && (
-                <button
-                  type="button"
-                  className="cybrez-button cybrez-button-ghost"
-                  onClick={() =>
-                    download(
-                      row.submission_id!,
-                      row.latest_version!.public_id,
-                      row.latest_version!.original_filename,
-                    )
-                  }
-                >
-                  Download {row.latest_version.original_filename}
-                </button>
-              )}
-              {row.submission_id && (
-                <StaffFeedbackForm
-                  row={row}
-                  saving={updateFeedback.isPending}
-                  onSave={(feedback, grade) =>
-                    updateFeedback.mutate({
-                      submissionId: row.submission_id!,
-                      feedback,
-                      grade,
-                    })
-                  }
-                />
-              )}
-            </li>
-          ))}
-        </ul>
+        <>
+          {integrityReportsQuery.isLoading && (
+            <p>Loading integrity reports...</p>
+          )}
+          {integrityReportsQuery.isError && (
+            <p className="cybrez-service-error" role="alert">
+              Unable to load integrity reports.
+            </p>
+          )}
+          <ul>
+            {rosterQuery.data?.map((row) => (
+              <li key={row.student_id} style={{ margin: "0.75rem 0" }}>
+                <strong>{row.student_name}</strong> — {row.submission_status}
+                {row.latest_version && row.submission_id && (
+                  <button
+                    type="button"
+                    className="cybrez-button cybrez-button-ghost"
+                    onClick={() =>
+                      download(
+                        row.submission_id!,
+                        row.latest_version!.public_id,
+                        row.latest_version!.original_filename,
+                      )
+                    }
+                  >
+                    Download {row.latest_version.original_filename}
+                  </button>
+                )}
+                {row.submission_id && (
+                  <StaffFeedbackForm
+                    row={row}
+                    saving={updateFeedback.isPending}
+                    onSave={(feedback, grade) =>
+                      updateFeedback.mutate({
+                        submissionId: row.submission_id!,
+                        feedback,
+                        grade,
+                      })
+                    }
+                  />
+                )}
+                {integrityReportsQuery.data
+                  ?.filter((report) => report.submission_id === row.submission_id)
+                  .map((report) => (
+                    <IntegrityReportReview
+                      key={report.public_id}
+                      report={report}
+                      saving={reviewIntegrityReport.isPending}
+                      onSave={(reviewStatus, reviewNote) =>
+                        reviewIntegrityReport.mutate({
+                          reportId: report.public_id,
+                          reviewStatus,
+                          reviewNote,
+                        })
+                      }
+                    />
+                  ))}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       {errorMessage && (
         <p className="cybrez-service-error" role="alert">
@@ -443,6 +503,89 @@ function StaffFeedbackForm({
         Save
       </button>
     </form>
+  );
+}
+
+function IntegrityReportReview({
+  report,
+  saving,
+  onSave,
+}: {
+  report: SchoolIntegrityReport;
+  saving: boolean;
+  onSave: (
+    status: "reviewed" | "dismissed",
+    note: string | null,
+  ) => void;
+}) {
+  const [note, setNote] = useState(report.review_note ?? "");
+  const scope =
+    report.matching_scope === "same_assignment"
+      ? "another submission for this assignment"
+      : report.matching_scope === "earlier_school_submission"
+        ? "an earlier submission in this school"
+        : "earlier submissions in this school";
+
+  return (
+    <section
+      aria-label={`Integrity report for ${report.student_name}`}
+      style={{
+        borderLeft: "3px solid var(--color-border)",
+        marginTop: "0.75rem",
+        padding: "0.5rem 0.75rem",
+      }}
+    >
+      <h5>
+        Version {report.version_number}: {report.original_filename} ·{" "}
+        {Number(report.similarity_percent).toFixed(2)}% similarity
+      </h5>
+      <p>
+        This report needs human review. Similarity is a review aid, not a
+        verdict; common wording can match by coincidence.
+      </p>
+      {report.matching_scope && <p>Compared with {scope}.</p>}
+      {report.analysis_note && <p>{report.analysis_note}</p>}
+      {report.matching_passages.length > 0 ? (
+        <ul aria-label="Matching passages">
+          {report.matching_passages.map((passage, index) => (
+            <li key={`${report.public_id}-${index}`}>
+              <blockquote>{passage}</blockquote>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No matching passages were identified.</p>
+      )}
+      <p>Review status: {report.review_status.replaceAll("_", " ")}</p>
+      <label>
+        Review note
+        <textarea
+          className="cybrez-input"
+          value={note}
+          maxLength={20000}
+          rows={2}
+          onChange={(event) => setNote(event.target.value)}
+        />
+      </label>
+      <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
+        <button
+          type="button"
+          className="cybrez-button cybrez-button-secondary"
+          disabled={saving}
+          onClick={() => onSave("reviewed", note || null)}
+        >
+          Mark reviewed
+        </button>
+        <button
+          type="button"
+          className="cybrez-button cybrez-button-ghost"
+          disabled={saving}
+          onClick={() => onSave("dismissed", note || null)}
+        >
+          Dismiss report
+        </button>
+      </div>
+    </section>
   );
 }
 

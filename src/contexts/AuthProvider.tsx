@@ -76,6 +76,8 @@ export function AuthProvider({
   async function logout() {
     try {
       await logoutRequest();
+    } catch {
+      // Still sign out on this device if the server cannot be reached.
     } finally {
       clearTokens();
       setUser(null);

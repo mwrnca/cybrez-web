@@ -3549,16 +3549,44 @@ body:has(.cybrez-work-surface-page) {
   overflow: hidden;
 }
 
-.cybrez-app-shell:has(.cybrez-work-surface-page) > .cybrez-sidebar {
-  z-index: 110;
+/* The task workspace fills the space beside the sidebar. It must not overlap
+   it, or one of them hides the other's buttons (Logout, Back, Add...). */
+.cybrez-app-shell:has(.cybrez-work-surface-page) {
+  height: 100dvh;
+}
+
+.cybrez-main:has(.cybrez-work-surface-page) {
+  height: 100%;
+  min-height: 0;
+}
+
+/* On phones the sidebar sits on top, so the workspace takes what is left. */
+@media (max-width: 700px) {
+  .cybrez-app-shell > .cybrez-main:has(.cybrez-work-surface-page) {
+    flex: 1 1 0;
+    height: auto;
+  }
+
+  .cybrez-main > .cybrez-content:has(.cybrez-work-surface-page) {
+    padding: 0;
+  }
+}
+
+.cybrez-main:has(.cybrez-work-surface-page) > .cybrez-topbar {
+  display: none;
+}
+
+.cybrez-content:has(.cybrez-work-surface-page) {
+  max-width: none;
+  min-height: 0;
+  padding: 0;
 }
 
 .cybrez-work-surface-page {
-  position: fixed !important;
-  inset: 0 !important;
+  position: relative !important;
 
-  width: 100vw !important;
-  height: 100dvh !important;
+  width: 100% !important;
+  height: 100% !important;
   min-height: 0 !important;
 
   display: grid !important;

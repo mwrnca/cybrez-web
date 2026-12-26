@@ -3,12 +3,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { formatUserFacingError } from "@/utils/errorUtils";
 import {
+  AiDeclarationSummary,
+  CourseAiPolicyText,
+  SubmissionForm,
+} from "./AiPolicyParts";
+import {
   createSchoolAssignment,
   downloadSchoolSubmissionVersion,
   getSchoolIntegrityReports,
   getMySchoolSubmission,
+  getSchoolAiPolicy,
   getSchoolAssignments,
   getSchoolSubmissions,
+  runSchoolAiWritingCheck,
   submitSchoolAssignment,
   updateSchoolIntegrityReportReview,
   updateSchoolSubmissionFeedback,
@@ -16,6 +23,7 @@ import {
   type SchoolCourse,
   type SchoolIntegrityReport,
   type SchoolSubmissionListItem,
+  type StudentAiDeclaration,
 } from "../api/schoolApi";
 
 type Props = {
@@ -75,6 +83,7 @@ function AssignmentCourseSection({
         <div>
           <h3>{course.name}</h3>
           {!student && <p>Lecturer: {course.lecturer_name}</p>}
+          <CourseAiPolicyText course={course} />
         </div>
         {canCreate && (
           <button
@@ -222,9 +231,24 @@ function AssignmentCard({
       getSchoolIntegrityReports(organizationId, assignment.public_id),
     enabled: !student,
   });
+  const aiPolicyQuery = useQuery({
+    queryKey: ["school-ai-policy", organizationId],
+    queryFn: () => getSchoolAiPolicy(organizationId),
+  });
   const submitFile = useMutation({
-    mutationFn: (file: File) =>
-      submitSchoolAssignment(organizationId, assignment.public_id, file),
+    mutationFn: ({
+      file,
+      declaration,
+    }: {
+      file: File;
+      declaration: StudentAiDeclaration;
+    }) =>
+      submitSchoolAssignment(
+        organizationId,
+        assignment.public_id,
+        file,
+        declaration,
+      ),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({
@@ -292,6 +316,21 @@ function AssignmentCard({
     onError: (error) =>
       setErrorMessage(
         formatUserFacingError(error, "Unable to update the integrity review."),
+      ),
+  });
+
+  const runAiCheck = useMutation({
+    mutationFn: (reportId: string) =>
+      runSchoolAiWritingCheck(organizationId, reportId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["school-integrity-reports", organizationId, assignment.public_id],
+      });
+      setErrorMessage(null);
+    },
+    onError: (error) =>
+      setErrorMessage(
+        formatUserFacingError(error, "Unable to run the AI-writing check."),
       ),
   });
 
@@ -364,19 +403,16 @@ function AssignmentCard({
             {submission?.feedback && <p>Feedback: {submission.feedback}</p>}
             {submission?.grade && <p>Grade: {submission.grade}</p>}
             {canResubmit && (
-              <label>
-                {submission ? "Resubmit file" : "Upload submission"}
-                <input
-                  type="file"
-                  accept={assignment.allowed_file_types.join(",")}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) submitFile.mutate(file);
-                    event.target.value = "";
-                  }}
-                  disabled={submitFile.isPending}
-                />
-              </label>
+              <SubmissionForm
+                key={submission?.versions.length ?? 0}
+                accept={assignment.allowed_file_types.join(",")}
+                resubmitting={!!submission}
+                approvedTools={aiPolicyQuery.data?.approved_tools ?? []}
+                saving={submitFile.isPending}
+                onSubmit={(file, declaration) =>
+                  submitFile.mutate({ file, declaration })
+                }
+              />
             )}
           </>
         )
@@ -415,6 +451,12 @@ function AssignmentCard({
                     Download {row.latest_version.original_filename}
                   </button>
                 )}
+                {row.latest_version && (
+                  <AiDeclarationSummary
+                    version={row.latest_version}
+                    approvedTools={aiPolicyQuery.data?.approved_tools ?? []}
+                  />
+                )}
                 {row.submission_id && (
                   <StaffFeedbackForm
                     row={row}
@@ -435,6 +477,11 @@ function AssignmentCard({
                       key={report.public_id}
                       report={report}
                       saving={reviewIntegrityReport.isPending}
+                      aiCheckAvailable={
+                        aiPolicyQuery.data?.ai_writing_check_available ?? false
+                      }
+                      aiChecking={runAiCheck.isPending}
+                      onAiCheck={() => runAiCheck.mutate(report.public_id)}
                       onSave={(reviewStatus, reviewNote) =>
                         reviewIntegrityReport.mutate({
                           reportId: report.public_id,
@@ -509,10 +556,16 @@ function StaffFeedbackForm({
 function IntegrityReportReview({
   report,
   saving,
+  aiCheckAvailable,
+  aiChecking,
+  onAiCheck,
   onSave,
 }: {
   report: SchoolIntegrityReport;
   saving: boolean;
+  aiCheckAvailable: boolean;
+  aiChecking: boolean;
+  onAiCheck: () => void;
   onSave: (
     status: "reviewed" | "dismissed",
     note: string | null,
@@ -555,6 +608,32 @@ function IntegrityReportReview({
         </ul>
       ) : (
         <p>No matching passages were identified.</p>
+      )}
+      {(aiCheckAvailable || report.ai_check_score_percent !== null) && (
+        <div>
+          <p>
+            <strong>Warning:</strong> {report.ai_check_notice}
+          </p>
+          {report.ai_check_score_percent !== null && (
+            <p>
+              AI-writing score from {report.ai_check_provider}:{" "}
+              {Number(report.ai_check_score_percent).toFixed(2)}%. Needs human
+              review.
+            </p>
+          )}
+          {aiCheckAvailable && (
+            <button
+              type="button"
+              className="cybrez-button cybrez-button-ghost"
+              disabled={aiChecking}
+              onClick={onAiCheck}
+            >
+              {aiChecking
+                ? "Checking..."
+                : "Send this text to the AI-writing checker"}
+            </button>
+          )}
+        </div>
       )}
       <p>Review status: {report.review_status.replaceAll("_", " ")}</p>
       <label>

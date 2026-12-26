@@ -1,5 +1,24 @@
 import api from "@/lib/axios";
 
+export type CourseAiPolicy =
+  | "not_set"
+  | "not_allowed"
+  | "allowed_with_disclosure"
+  | "allowed";
+
+export interface SchoolAiPolicy {
+  approved_tools: string[];
+  ai_writing_check_enabled: boolean;
+  ai_writing_check_available: boolean;
+  ai_writing_check_notice: string;
+}
+
+export interface StudentAiDeclaration {
+  ai_used: boolean;
+  ai_tools_used: string[];
+  ai_usage_note: string;
+}
+
 export interface SchoolRoom {
   public_id: string;
   organization_id: string;
@@ -14,6 +33,8 @@ export interface SchoolCourse {
   name: string;
   lecturer_id: string;
   lecturer_name: string;
+  ai_policy: CourseAiPolicy;
+  ai_policy_note: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -55,6 +76,10 @@ export interface SchoolSubmissionVersion {
   content_type: string;
   file_size_bytes: number;
   uploaded_at: string;
+  ai_used: boolean | null;
+  ai_tools_used: string[] | null;
+  ai_usage_note: string | null;
+  ai_policy_at_submission: CourseAiPolicy | null;
 }
 
 export interface SchoolSubmission {
@@ -98,6 +123,10 @@ export interface SchoolIntegrityReport {
     | "no_text"
     | "extraction_error";
   analysis_note: string | null;
+  ai_check_score_percent: string | null;
+  ai_check_provider: string | null;
+  ai_checked_at: string | null;
+  ai_check_notice: string;
   review_status: "needs_human_review" | "reviewed" | "dismissed";
   review_note: string | null;
   reviewed_by: string | null;
@@ -273,12 +302,22 @@ export async function submitSchoolAssignment(
   organizationId: string,
   assignmentId: string,
   file: File,
+  declaration: StudentAiDeclaration,
 ): Promise<SchoolSubmission> {
   const form = new FormData();
   form.append("file", file);
+  form.append("ai_used", String(declaration.ai_used));
+  if (declaration.ai_used) {
+    declaration.ai_tools_used.forEach((tool) =>
+      form.append("ai_tools_used", tool),
+    );
+    form.append("ai_usage_note", declaration.ai_usage_note);
+  }
   const response = await api.post<SchoolSubmission>(
     `/organizations/${organizationId}/school/assignments/${assignmentId}/submissions`,
     form,
+    // The shared client defaults to JSON, which would drop the file.
+    { headers: { "Content-Type": "multipart/form-data" } },
   );
   return response.data;
 }
@@ -313,6 +352,48 @@ export async function updateSchoolIntegrityReportReview(
 ): Promise<SchoolIntegrityReport> {
   const response = await api.patch<SchoolIntegrityReport>(
     `/organizations/${organizationId}/school/integrity-reports/${reportId}`,
+    data,
+  );
+  return response.data;
+}
+
+export async function runSchoolAiWritingCheck(
+  organizationId: string,
+  reportId: string,
+): Promise<SchoolIntegrityReport> {
+  const response = await api.post<SchoolIntegrityReport>(
+    `/organizations/${organizationId}/school/integrity-reports/${reportId}/ai-writing-check`,
+  );
+  return response.data;
+}
+
+export async function getSchoolAiPolicy(
+  organizationId: string,
+): Promise<SchoolAiPolicy> {
+  const response = await api.get<SchoolAiPolicy>(
+    `/organizations/${organizationId}/school/ai-policy`,
+  );
+  return response.data;
+}
+
+export async function updateSchoolAiPolicy(
+  organizationId: string,
+  data: { approved_tools: string[]; ai_writing_check_enabled: boolean },
+): Promise<SchoolAiPolicy> {
+  const response = await api.put<SchoolAiPolicy>(
+    `/organizations/${organizationId}/school/ai-policy`,
+    data,
+  );
+  return response.data;
+}
+
+export async function updateSchoolCourseAiPolicy(
+  organizationId: string,
+  courseId: string,
+  data: { ai_policy: CourseAiPolicy; ai_policy_note: string | null },
+): Promise<SchoolCourse> {
+  const response = await api.put<SchoolCourse>(
+    `/organizations/${organizationId}/school/courses/${courseId}/ai-policy`,
     data,
   );
   return response.data;

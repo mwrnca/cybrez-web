@@ -13,6 +13,7 @@ import {
 import { useOrganization } from "@/hooks/useOrganization";
 import { formatUserFacingError } from "@/utils/errorUtils";
 import EventForm from "../components/EventForm";
+import AiPolicyPanel from "../components/AiPolicyPanel";
 import AssignmentsPanel from "../components/AssignmentsPanel";
 import ScheduleForm from "../components/ScheduleForm";
 import WeeklyTimetable from "../components/WeeklyTimetable";
@@ -63,6 +64,7 @@ export default function SchoolPage() {
       | "events"
       | "students"
       | "assignments"
+      | "ai-policy"
     >("rooms");
   const [roomName, setRoomName] = useState("");
   const [editingRoom, setEditingRoom] = useState<SchoolRoom | null>(null);
@@ -496,6 +498,16 @@ export default function SchoolPage() {
           >
             Assignments
           </button>
+          <button
+            type="button"
+            className={`cybrez-button ${activeTab === "ai-policy" ? "cybrez-button-primary" : "cybrez-button-secondary"}`}
+            onClick={() => {
+              setActiveTab("ai-policy");
+              cancelEdit();
+            }}
+          >
+            AI policy
+          </button>
         </nav>
 
         {membersQuery.isError && (
@@ -632,6 +644,15 @@ export default function SchoolPage() {
               <p>No students have joined this school yet.</p>
             )}
           </section>
+        )}
+
+        {activeTab === "ai-policy" && organizationId && (
+          <AiPolicyPanel
+            organizationId={organizationId}
+            courses={coursesQuery.data ?? []}
+            canManage={canManage}
+            userId={user?.public_id}
+          />
         )}
 
         {activeTab === "assignments" && organizationId && (

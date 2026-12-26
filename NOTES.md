@@ -1,4 +1,7 @@
-# School timetable: notes
+# Website notes
+
+The full notes for both repos (what works, what does not, how to test, and what
+you must do yourself) are in `Cybrez-core-api/NOTES.md`. Read that first.
 
 ## What works
 
@@ -20,8 +23,13 @@
   lecturers can invite students with an acceptance link and enroll students in
   courses. Student pages show only enrolled courses, their weekly timetable,
   and upcoming school events.
-- Student invites currently require an existing CYBREZ account. Sending
-  invitations through direct messages is not implemented yet.
+- Students can be invited with a link, even before they have an account, or by
+  direct message if they already have one.
+- Students upload work and say whether they used AI. Staff see that statement,
+  a similarity report that needs human review, and can give feedback and grades.
+- **School > AI policy** has the approved tools, each course's rule, and the
+  switch for the optional AI-writing check (off by default).
+- The task page sits beside the sidebar, so Logout, Back and Add all work.
 
 ## What is not included yet
 
@@ -68,6 +76,6 @@
 
 ## Checks run
 
-- Backend: `pytest` — 176 passed.
-- Frontend: `npm.cmd run check`, `npm.cmd run build`, and `npm.cmd run lint` passed.
-- The frontend linter still prints an existing warning in `ThemeContext.tsx`; the backend test run prints an existing Starlette/httpx deprecation warning.
+- `npm.cmd test`, `npm.cmd run check`, `npm.cmd run build` and
+  `npm.cmd run lint` pass. Lint prints one old warning in `ThemeContext.tsx`.
+- Run `npm.cmd ci` once to install the safer package versions.

@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 .env
+.env.*
+!.env.example
+*.bak
+uploads/
 
 # Editor directories and files
 .vscode/*

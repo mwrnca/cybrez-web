@@ -43,10 +43,13 @@ export default function BookingsTab({
   organizationId,
   rooms,
   canEdit,
+  onAddRoom,
 }: {
   organizationId: string;
   rooms: Room[];
   canEdit: boolean;
+  /** Only for people who may add rooms. */
+  onAddRoom?: () => void;
 }) {
   const today = dayKey(new Date());
   const [start, setStart] = useState(today);
@@ -108,11 +111,10 @@ export default function BookingsTab({
             Today
           </button>
         )}
-        {canEdit && (
+        {canEdit && rooms.length > 0 && (
           <button
             type="button"
             className="cybrez-button cybrez-button-primary"
-            disabled={rooms.length === 0}
             onClick={() => open(null)}
           >
             New booking
@@ -140,9 +142,25 @@ export default function BookingsTab({
       )}
 
       {rooms.length === 0 ? (
-        <p className="cybrez-muted">
-          Add a room type and a room first, in the Rooms tab.
-        </p>
+        <section className="cybrez-card cybrez-module-panel">
+          <h2>This hotel has no rooms yet</h2>
+          <p className="cybrez-muted">
+            {onAddRoom
+              ? "You need a room before you can make a booking."
+              : "Ask a manager to add the rooms. Then you can make bookings."}
+          </p>
+          {onAddRoom && (
+            <div className="cybrez-module-actions">
+              <button
+                type="button"
+                className="cybrez-button cybrez-button-primary"
+                onClick={onAddRoom}
+              >
+                Add rooms
+              </button>
+            </div>
+          )}
+        </section>
       ) : (
         <div className="cybrez-table-scroll cybrez-card">
           <table className="cybrez-stay-table">

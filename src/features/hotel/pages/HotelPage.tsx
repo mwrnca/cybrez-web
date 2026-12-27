@@ -49,7 +49,12 @@ export default function HotelPage() {
         <ErrorNote
           message={rooms.error ? formatUserFacingError(rooms.error) : null}
         />
-        {tab === "bookings" && <BookingsTab {...shared} />}
+        {tab === "bookings" && rooms.isSuccess && (
+          <BookingsTab
+            {...shared}
+            onAddRoom={can("manager") ? () => setTab("rooms") : undefined}
+          />
+        )}
         {tab === "housekeeping" && <HousekeepingTab {...shared} />}
         {tab === "orders" && (
           <OrdersTab

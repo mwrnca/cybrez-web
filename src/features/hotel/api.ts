@@ -61,8 +61,8 @@ export function hotelApi(organizationId: string) {
       data: { name: string; description: string | null; capacity: number },
     ) =>
       id
-        ? api.put(`${base}/room-types/${id}`, data)
-        : api.post(`${base}/room-types`, data),
+        ? api.put<RoomType>(`${base}/room-types/${id}`, data)
+        : api.post<RoomType>(`${base}/room-types`, data),
     deleteRoomType: (id: string) => api.delete(`${base}/room-types/${id}`),
 
     rooms: async () => (await api.get<Room[]>(`${base}/rooms`)).data,

@@ -3,6 +3,76 @@
 The full notes for both repos (what works, what does not, how to test, and what
 you must do yourself) are in `Cybrez-core-api/NOTES.md`. Read that first.
 
+## The public website (branch `feature/marketing-site`)
+
+### What was built
+
+Six pages that anyone can open without logging in:
+
+| Address | What it is |
+|---|---|
+| `/` | Home: the promise, each type of business, the basics, 3 steps, security |
+| `/features` | Everything it does, for each type of business |
+| `/about` | Why we build it, and what comes next |
+| `/contact` | An email link. There is no form yet. |
+| `/privacy`, `/terms` | Drafts. Both say so at the top. |
+
+- People who are logged in see **Go to dashboard** instead of **Get started**.
+- The pictures are real screens of CYBREZ with made-up demo data.
+- Visitors do not download the app itself, so the pages open faster.
+- The public pages also open when the backend is not running.
+
+### What you must fill in
+
+All of these are in one file, `src/config/site.ts`:
+
+1. **Email:** now `hello@cybrez.example`. This is not a real address.
+2. **Domain:** now `https://cybrez.example`. Write yours without a `/` at the
+   end. The sitemap, `robots.txt` and link previews use it.
+3. **Founder's name.** Until then, About shows a marked placeholder.
+4. **Founder's photo:** put a square picture in the `public` folder, then write
+   its name, for example `"/founder.webp"`.
+
+Build again after a change (`npm.cmd run build`).
+
+Before launch, also:
+
+- Ask a lawyer to finish **Privacy** and **Terms**. When they are final, remove
+  `draft: true` and the word "(draft)" from their titles in `site.ts`, the
+  "(draft)" in the footer (`SiteLayout.tsx`), and `<DraftNotice />` on both
+  pages. Until then, search engines are asked not to list them.
+- Decide the prices. Home says "Pricing coming soon".
+- Read the About page. The words are a first draft of your story, so change
+  anything that does not sound like you.
+
+The words about features are in `src/features/marketing/content.ts`. Only write
+what works today. Plans go under "Coming soon".
+
+### How to test it by hand
+
+1. Start the backend and the website (see "How to try it" below).
+2. Open `http://localhost:5173` in a private window, so you are logged out.
+3. **Phone:** press `F12`, then `Ctrl+Shift+M`, and set the width to **360**.
+   - Open each page. Nothing should move sideways.
+   - Press the menu button, then **About**. The menu should close.
+   - Press **See how it works**. It should jump to the 3 steps.
+4. **Desktop:** set the width to **1280**. The menu is now a row of links.
+5. Press `Tab` a few times. A gold line shows where you are.
+6. Log in, then open `/` again. The button should say **Go to dashboard**.
+7. Open an invitation link while logged out, then log in. You should come back
+   to the invitation.
+8. To see the sitemap and the title of each page: `npm.cmd run build`, then
+   `npm.cmd run preview`, and open `/sitemap.xml` and `/robots.txt`.
+
+### Simple choices I made
+
+- Logged-in people can now open `/`. Before, it sent them to the dashboard.
+- An unknown address goes to the dashboard if you are logged in, else to Home.
+- "Coming soon" items come from `PRODUCT.md` and `IDEAS.md`. They are plans,
+  not promises, so remove any you do not want to show.
+- When you publish, the host should use the file for an address if there is one
+  (such as `about/index.html`), and send all other addresses to `index.html`.
+
 ## What works
 
 - **Newest:** calendar, chats, announcements, files on tasks, CSV import, setup

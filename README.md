@@ -48,7 +48,10 @@ Lint shows one old, harmless warning in `ThemeContext.tsx`.
 | `src/components` | Shared parts: menu, top bar, forms |
 | `src/hooks` | Shared logic, such as `useOrganizationPage` and `useAction` |
 | `src/constants/modules.ts` | Which page belongs to which kind of organization |
-| `src/routes/AppRoutes.tsx` | Every page address |
+| `src/config/site.ts` | Email, domain and founder for the public website |
+| `src/features/marketing` | The public website: Home, Features, About and more |
+| `src/routes/AppRoutes.tsx` | The addresses of the public pages |
+| `src/routes/AppPages.tsx` | The addresses of login, register and the app |
 | `src/lib/axios.ts` | Talks to the backend and renews the login |
 | `src/styles` | Styles. `modules.css` is for the newer pages. |
 | `public` | Icons, app settings (`manifest.webmanifest`), offline page, `sw.js` |

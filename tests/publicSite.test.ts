@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement, type ComponentType } from "react";
 import { prerender } from "react-dom/static";
 import { StaticRouter } from "react-router-dom";
@@ -38,7 +39,11 @@ before(async () => {
       createElement(
         AuthContext.Provider,
         { value: auth },
-        createElement(StaticRouter, { location: path }, createElement(AppRoutes)),
+        createElement(
+          QueryClientProvider,
+          { client: new QueryClient() },
+          createElement(StaticRouter, { location: path }, createElement(AppRoutes)),
+        ),
       ),
     );
     return new Response(prelude).text();

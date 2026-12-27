@@ -37,6 +37,7 @@ import { CommentsPage, CommentPage } from "@/features/comments/pages";
 import NotificationsPage from "@/features/notifications/pages";
 import NotificationPreferencesPage from "@/features/notifications/pages/NotificationPreferencesPage";
 import HotelPage from "@/features/hotel/pages/HotelPage";
+import LogisticsPage from "@/features/logistics/pages/LogisticsPage";
 import CalendarPage from "@/features/calendar/pages/CalendarPage";
 import AnnouncementsPage from "@/features/announcements/pages/AnnouncementsPage";
 import AuditLogPage from "@/features/audit-log/pages/AuditLogPage";
@@ -337,6 +338,11 @@ export default function AppRoutes() {
       <Route
         path="/organizations/:organizationId/hotel"
         element={<ProtectedRoute><AppShell><HotelPage /></AppShell></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizations/:organizationId/logistics"
+        element={<ProtectedRoute><AppShell><LogisticsPage /></AppShell></ProtectedRoute>}
       />
 
       <Route

@@ -283,6 +283,44 @@
   box-shadow: inset 3px 0 var(--color-success);
 }
 
+/* Logistics */
+
+.cybrez-delivery {
+  flex-wrap: wrap;
+}
+
+.cybrez-delivery > .cybrez-module-actions {
+  flex-basis: 100%;
+}
+
+.cybrez-delivery-extra {
+  display: grid;
+  flex-basis: 100%;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.cybrez-delivery-extra p {
+  margin: 0;
+}
+
+.cybrez-delivery-extra form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cybrez-delivery-extra .cybrez-button {
+  justify-self: start;
+}
+
+.cybrez-proof-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  border-radius: var(--radius-md);
+}
+
 /* Calendar */
 
 .cybrez-calendar-bar {

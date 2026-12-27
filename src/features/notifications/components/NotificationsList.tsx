@@ -16,12 +16,14 @@ const TYPE_ICONS: Record<string, string> = {
   invitation: "📨",
   announcement: "📣",
   direct_message: "💬",
+  delivery: "🚚",
 };
 
 function getLink({ type, reference_id: id }: Notification): string | null {
   if (!id) return null;
   if (type === "direct_message") return `/messages/${id}`;
   if (type === "announcement") return `/organizations/${id}/announcements`;
+  if (type === "delivery") return `/organizations/${id}/logistics`;
   return null;
 }
 

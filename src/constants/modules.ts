@@ -14,4 +14,9 @@ export const MODULES: Partial<
     label: "Hotel",
     description: "Bookings, housekeeping and guest orders.",
   },
+  logistics: {
+    path: "logistics",
+    label: "Logistics",
+    description: "Deliveries, drivers and vehicles.",
+  },
 };

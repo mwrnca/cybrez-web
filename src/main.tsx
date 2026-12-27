@@ -30,3 +30,12 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     // The website works without it.
   });
 }
+
+// After an update, an open tab may ask for a file that is gone. Load the new
+// version once. The time check stops it from reloading again and again.
+window.addEventListener("vite:preloadError", () => {
+  const last = Number(sessionStorage.getItem("cybrez-reloaded-at"));
+  if (Date.now() - last < 60_000) return;
+  sessionStorage.setItem("cybrez-reloaded-at", String(Date.now()));
+  window.location.reload();
+});

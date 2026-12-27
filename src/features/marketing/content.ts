@@ -1,0 +1,206 @@
+import hotelScreen from "@/assets/site/hotel.webp";
+import logisticsScreen from "@/assets/site/logistics.webp";
+import schoolScreen from "@/assets/site/school.webp";
+import teamScreen from "@/assets/site/team.webp";
+
+/**
+ * The words on the public website about what CYBREZ does.
+ *
+ * Only write what works today. Anything planned goes in `comingSoon`.
+ */
+export interface Screenshot {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+export interface BusinessType {
+  id: string;
+  name: string;
+  promise: string;
+  screen: Screenshot;
+  /** Short list for the home page. */
+  highlights: string[];
+  /** The full story for the features page. */
+  details: { title: string; text: string }[];
+  comingSoon?: string;
+}
+
+export const BUSINESS_TYPES: BusinessType[] = [
+  {
+    id: "school",
+    name: "Schools",
+    promise: "Everyone knows where to be, and what to hand in.",
+    screen: {
+      src: schoolScreen,
+      width: 1100,
+      height: 629,
+      alt: "A weekly timetable with the time, course, room and lecturer of each class.",
+    },
+    highlights: [
+      "A weekly timetable that refuses clashing classes",
+      "Students see only their own courses and work",
+      "Assignments with files, feedback and grades",
+    ],
+    details: [
+      {
+        title: "Timetable without clashes",
+        text: "Add rooms, courses and lecturers, then plan the week. Two classes cannot use the same room or the same lecturer at the same time.",
+      },
+      {
+        title: "Students and courses",
+        text: "Invite students with a link and enroll them in courses. Each student sees their own courses, timetable and school events.",
+      },
+      {
+        title: "Assignments",
+        text: "Students hand in files and can hand in again, and every version is kept. Lecturers give feedback and a grade.",
+      },
+      {
+        title: "Similarity reports",
+        text: "See matching text between work handed in at your own school. The report never gives a verdict. A person always decides.",
+      },
+      {
+        title: "Clear rules about AI",
+        text: "List the tools your school allows and set a rule for each course. Students say whether they used AI each time they hand in work.",
+      },
+    ],
+    comingSoon: "attendance, a gradebook and a view for parents",
+  },
+  {
+    id: "hotel",
+    name: "Hotels",
+    promise: "The front desk and housekeeping finally see the same thing.",
+    screen: {
+      src: hotelScreen,
+      width: 1053,
+      height: 544,
+      alt: "A booking calendar with one row for each room and one column for each night.",
+    },
+    highlights: [
+      "A booking calendar that refuses double bookings",
+      "Check-in, check-out and guest orders",
+      "A housekeeping board, from cleaning to ready",
+    ],
+    details: [
+      {
+        title: "Bookings",
+        text: "See two weeks at a time, room by room. The same room cannot be booked twice for the same night.",
+      },
+      {
+        title: "Check-in and check-out",
+        text: "A guest can only check in to a room that is ready. After check-out, the room goes straight to the cleaning list.",
+      },
+      {
+        title: "Housekeeping",
+        text: "Every room is on one board: to clean, to inspect, or ready. Staff can leave a note on a room.",
+      },
+      {
+        title: "Guest orders",
+        text: "Write down food, laundry and other requests, and follow each one until it is delivered.",
+      },
+    ],
+    comingSoon: "room prices and bills",
+  },
+  {
+    id: "logistics",
+    name: "Logistics companies",
+    promise: "Every delivery has a driver, a vehicle and proof.",
+    screen: {
+      src: logisticsScreen,
+      width: 563,
+      height: 1140,
+      alt: "A driver's phone with today's deliveries and buttons to mark one as delivered or failed.",
+    },
+    highlights: [
+      "One driver and one vehicle for one job at a time",
+      "Drivers see their own deliveries for today",
+      "Proof of delivery with a photo and a name",
+    ],
+    details: [
+      {
+        title: "Plan and assign",
+        text: "Add a delivery, then choose a driver and a vehicle. CYBREZ refuses it if either is already busy at that time.",
+      },
+      {
+        title: "My deliveries today",
+        text: "Drivers open one list on their phone and mark each step: picked up, on the way, delivered or failed.",
+      },
+      {
+        title: "Proof of delivery",
+        text: "A delivery is only finished with a photo and the name of the person who received it.",
+      },
+      {
+        title: "Notes and history",
+        text: "Keep notes on each delivery, and see why one failed before you try again.",
+      },
+    ],
+    comingSoon: "trips with many stops",
+  },
+  {
+    id: "team",
+    name: "Teams and other organizations",
+    promise: "A shared place for the work, even without a special module.",
+    screen: {
+      src: teamScreen,
+      width: 1051,
+      height: 715,
+      alt: "A list of project tasks, each with its status and priority.",
+    },
+    highlights: [
+      "Projects and tasks with a status and a priority",
+      "Comments and files next to the work",
+      "Units, such as departments or branches",
+    ],
+    details: [
+      {
+        title: "Projects and tasks",
+        text: "Break work into tasks, give each one to a person, and set a due date and a priority.",
+      },
+      {
+        title: "Talk where the work is",
+        text: "Comment on a task and add its files there, so nobody has to search through old chats.",
+      },
+      {
+        title: "Units",
+        text: "Group people into departments, branches or teams inside one organization.",
+      },
+    ],
+  },
+];
+
+/** What every kind of organization gets. */
+export const SHARED_FEATURES: { title: string; text: string }[] = [
+  {
+    title: "Tasks",
+    text: "Who does what, by when, and what is late.",
+  },
+  {
+    title: "Calendar",
+    text: "Your tasks, deadlines, events, classes and deliveries on one page.",
+  },
+  {
+    title: "Messages",
+    text: "Private chats between two members of an organization.",
+  },
+  {
+    title: "Announcements",
+    text: "One post from an admin that everyone in the organization sees.",
+  },
+  {
+    title: "Files",
+    text: "Pictures and documents kept with the task they belong to.",
+  },
+  {
+    title: "Search",
+    text: "Find projects, tasks and people. You only find what you may open.",
+  },
+  {
+    title: "Reports",
+    text: "A dashboard with simple counts and charts: open work, late work, what is next.",
+  },
+  {
+    title: "Roles and permissions",
+    text: "Five levels, from owner to viewer, decide who can see and change what.",
+  },
+];

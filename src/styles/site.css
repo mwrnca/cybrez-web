@@ -1,0 +1,631 @@
+/* The public website: home, features, about, contact, privacy and terms.
+   Written for phones first. Colours and spacing come from variables.css. */
+
+.cybrez-site {
+  --site-header: 64px;
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+  color: var(--color-text);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.cybrez-site main {
+  flex: 1;
+}
+
+.cybrez-site main:focus {
+  outline: none;
+}
+
+.cybrez-site-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.cybrez-site h1,
+.cybrez-site h2 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.cybrez-site h1 {
+  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.cybrez-site h2 {
+  font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.35rem);
+  line-height: 1.2;
+}
+
+.cybrez-site h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.cybrez-site p,
+.cybrez-site dd,
+.cybrez-site li {
+  max-width: 65ch;
+  color: var(--color-text-muted);
+}
+
+.cybrez-site dd {
+  margin: 0;
+}
+
+.cybrez-site .cybrez-site-lead {
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+}
+
+.cybrez-site-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.cybrez-site .cybrez-button {
+  min-height: 46px;
+  padding: 0 1.35rem;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.cybrez-site-skip {
+  position: absolute;
+  top: -100px;
+  left: 12px;
+  z-index: 60;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+.cybrez-site-skip:focus {
+  top: 12px;
+  color: var(--color-primary-foreground);
+}
+
+/* Top menu */
+
+.cybrez-site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+.cybrez-site-header > .cybrez-site-wrap {
+  min-height: var(--site-header);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cybrez-site-brand {
+  color: var(--color-primary);
+  font-family: var(--font-family-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cybrez-site-header .cybrez-site-brand {
+  margin-right: auto;
+}
+
+.cybrez-site-header .cybrez-button {
+  min-height: 42px;
+  padding: 0 1rem;
+  font-size: 0.95rem;
+}
+
+.cybrez-site-menu-button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-right: -10px;
+  background: none;
+  color: var(--color-text);
+}
+
+.cybrez-site-menu {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: none;
+  padding: 0.5rem 20px 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+  box-shadow: var(--shadow-lg);
+}
+
+.cybrez-site-menu.is-open {
+  display: grid;
+}
+
+.cybrez-site-menu > a {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.cybrez-site-menu > a.active {
+  color: var(--color-primary);
+}
+
+/* Sections */
+
+.cybrez-site-section,
+.cybrez-site-closing {
+  padding: clamp(3.5rem, 2rem + 6vw, 6.5rem) 0;
+}
+
+.cybrez-site-section.is-raised {
+  background: var(--color-background-secondary);
+}
+
+.cybrez-site [id] {
+  scroll-margin-top: calc(var(--site-header) + 16px);
+}
+
+/* Home: first screen */
+
+.cybrez-site-hero {
+  padding: clamp(2.75rem, 2rem + 4vw, 5.5rem) 0 clamp(2.5rem, 2rem + 3vw, 5rem);
+  background: radial-gradient(
+    ellipse at 80% 20%,
+    color-mix(in srgb, var(--color-background-blue) 45%, transparent),
+    transparent 60%
+  );
+}
+
+.cybrez-site-hero > .cybrez-site-wrap {
+  display: grid;
+  gap: 2.75rem;
+}
+
+.cybrez-site-hero h1 span {
+  color: var(--color-primary);
+}
+
+.cybrez-site-hero figure {
+  position: relative;
+  margin: 0;
+  padding: 0 0 2.5rem;
+}
+
+.cybrez-site-hero .cybrez-site-screen.is-phone {
+  position: absolute;
+  right: 0;
+  bottom: 2.25rem;
+  width: 27%;
+}
+
+.cybrez-site-hero .cybrez-site-screen:first-child {
+  width: 88%;
+  margin-bottom: 3rem;
+}
+
+.cybrez-site-hero figcaption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.cybrez-site-screen {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.cybrez-site-screen.is-phone {
+  max-width: 250px;
+  justify-self: center;
+  border: 4px solid var(--color-surface-secondary);
+  border-radius: 20px;
+}
+
+/* Kinds of organization */
+
+.cybrez-site-type {
+  display: grid;
+  gap: 1.75rem;
+  padding: 2.75rem 0;
+}
+
+.cybrez-site-type + .cybrez-site-type {
+  border-top: 1px solid var(--color-border);
+}
+
+.cybrez-site-type h3 {
+  font-size: 1.6rem;
+}
+
+.cybrez-site-type h3 + p {
+  margin-top: 0.4rem;
+  color: var(--color-text);
+  font-size: 1.05rem;
+}
+
+.cybrez-site-type ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cybrez-site-type li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.cybrez-site-type li::before {
+  content: "";
+  position: absolute;
+  top: 0.5em;
+  left: 2px;
+  width: 0.7em;
+  height: 0.35em;
+  border: solid var(--color-primary);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+.cybrez-site-type a,
+.cybrez-site-text a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cybrez-site-soon {
+  margin-top: 1rem;
+}
+
+.cybrez-site-soon .cybrez-badge {
+  margin-right: 0.35rem;
+}
+
+/* Shared basics */
+
+.cybrez-site-basics {
+  display: grid;
+  gap: 1.5rem 2rem;
+  margin: 2.25rem 0 0;
+}
+
+.cybrez-site-basics > div {
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.cybrez-site dt {
+  margin-bottom: 0.25rem;
+  color: var(--color-text);
+  font-size: 1.05rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Steps */
+
+.cybrez-site-steps {
+  counter-reset: step;
+  display: grid;
+  gap: 2rem;
+  margin: 2.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cybrez-site-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+}
+
+.cybrez-site-steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  color: var(--color-primary);
+  font-family: var(--font-family-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cybrez-site-steps h3 {
+  color: var(--color-text);
+}
+
+.cybrez-site-steps p {
+  margin-top: 0.4rem;
+}
+
+/* Security */
+
+.cybrez-site-security {
+  display: grid;
+  gap: 2.75rem;
+}
+
+.cybrez-site-security > div > p {
+  margin-top: 1rem;
+}
+
+.cybrez-site-security dl {
+  display: grid;
+  align-content: start;
+  gap: 2rem;
+  margin: 0;
+}
+
+.cybrez-site-roles {
+  display: grid;
+  gap: 6px;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cybrez-site-roles li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--color-surface);
+}
+
+.cybrez-site-roles strong {
+  color: var(--color-text);
+}
+
+/* Each role is a step smaller than the one above. */
+.cybrez-site-roles li:nth-child(2) {
+  margin-right: 5%;
+}
+
+.cybrez-site-roles li:nth-child(3) {
+  margin-right: 10%;
+}
+
+.cybrez-site-roles li:nth-child(4) {
+  margin-right: 15%;
+}
+
+.cybrez-site-roles li:nth-child(5) {
+  margin-right: 20%;
+}
+
+/* Pricing and closing */
+
+.cybrez-site-pricing {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+}
+
+.cybrez-site-pricing p {
+  margin-top: 0.75rem;
+}
+
+.cybrez-site-closing {
+  border-top: 1px solid var(--color-border);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-background-blue) 35%, transparent),
+    transparent
+  );
+}
+
+.cybrez-site-closing p {
+  margin-top: 0.75rem;
+  font-size: 1.1rem;
+}
+
+/* Text pages */
+
+.cybrez-site-intro {
+  padding-top: clamp(2.75rem, 2rem + 4vw, 5rem);
+  padding-bottom: 1rem;
+}
+
+.cybrez-site-intro h1 {
+  max-width: 20ch;
+}
+
+.cybrez-site-text {
+  display: grid;
+  gap: 2.5rem;
+  padding-top: 1.5rem;
+  padding-bottom: 5rem;
+}
+
+.cybrez-site-text h2 {
+  font-size: 1.5rem;
+}
+
+.cybrez-site-text section > * + * {
+  margin-top: 0.85rem;
+}
+
+.cybrez-site-text ul {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.2rem;
+}
+
+.cybrez-site-draft {
+  max-width: 65ch;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+}
+
+.cybrez-site .cybrez-site-draft,
+.cybrez-site .cybrez-site-draft p {
+  color: var(--color-text);
+}
+
+.cybrez-site-founder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.cybrez-site-founder > img,
+.cybrez-site-photo {
+  width: 120px;
+  height: 120px;
+  flex: none;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
+.cybrez-site-photo {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  border: 2px dashed var(--color-warning);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Footer */
+
+.cybrez-site-footer {
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background-secondary);
+}
+
+.cybrez-site-footer > .cybrez-site-wrap {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.cybrez-site-footer nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+}
+
+.cybrez-site-footer nav a {
+  padding: 0.6rem 0;
+  color: var(--color-text-muted);
+}
+
+.cybrez-site-footer nav a:hover {
+  color: var(--color-primary);
+}
+
+.cybrez-site-footer small {
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 640px) {
+  .cybrez-site-basics,
+  .cybrez-site-security dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cybrez-site-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .cybrez-site-pricing {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+@media (min-width: 860px) {
+  .cybrez-site-wrap {
+    padding: 0 32px;
+  }
+
+  .cybrez-site-menu-button {
+    display: none;
+  }
+
+  .cybrez-site-menu {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .cybrez-site-menu > a {
+    color: var(--color-text-muted);
+  }
+
+  .cybrez-site-menu > a:hover {
+    color: var(--color-text);
+  }
+
+  .cybrez-site-menu > .cybrez-button {
+    padding: 0 0.5rem;
+  }
+
+  .cybrez-site-hero > .cybrez-site-wrap {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+  }
+
+  .cybrez-site-type {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: center;
+    gap: 3.5rem;
+    padding: 4rem 0;
+  }
+
+  .cybrez-site-type:nth-of-type(even) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  .cybrez-site-type:nth-of-type(even) > div {
+    order: 2;
+  }
+
+  .cybrez-site-basics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cybrez-site-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cybrez-site-security {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 4.5rem;
+  }
+}

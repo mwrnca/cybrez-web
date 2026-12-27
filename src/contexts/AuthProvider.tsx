@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import {
   useEffect,
   useMemo,
@@ -25,6 +26,7 @@ import {
   getToken,
   setToken,
 } from "@/services/storage";
+import { findSitePage } from "@/config/site";
 import { isServerUnreachable } from "@/lib/axios";
 import queryClient from "@/lib/queryClient";
 import { useOrganizationStore } from "@/store/organizationStore";
@@ -36,6 +38,7 @@ type Props = {
 export function AuthProvider({
   children,
 }: Props) {
+  const { pathname } = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [unreachable, setUnreachable] = useState(false);
@@ -134,7 +137,8 @@ export function AuthProvider({
     [user, loading]
   );
 
-  if (unreachable && !user) {
+  // The public pages do not need the server.
+  if (unreachable && !user && !findSitePage(pathname)) {
     return (
       <div className="cybrez-unreachable" role="alert">
         <h1>CYBREZ cannot be reached</h1>

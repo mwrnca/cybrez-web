@@ -66,3 +66,14 @@ export function ClosingCall() {
     </section>
   );
 }
+
+export function DraftNotice() {
+  return (
+    <p className="cybrez-site-draft" role="note">
+      <strong>
+        Draft, not legal advice, to be reviewed by a lawyer before launch.
+      </strong>{" "}
+      This page is a starting point and will change.
+    </p>
+  );
+}

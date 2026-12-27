@@ -82,15 +82,20 @@ export function AuthProvider({
   }
 
   async function logout() {
+    // Forget the login on this device first. Waiting for the server would leave
+    // people signed in on a slow connection.
+    clearTokens();
+    setUser(null);
+    useOrganizationStore.getState().clearOrganization();
+    queryClient.clear();
+
     try {
       await logoutRequest();
     } catch {
-      // Still sign out on this device if the server cannot be reached.
+      // Already signed out here, even if the server cannot be reached.
     } finally {
+      // A request that was still busy may have renewed the login.
       clearTokens();
-      setUser(null);
-      useOrganizationStore.getState().clearOrganization();
-      queryClient.clear();
     }
   }
 

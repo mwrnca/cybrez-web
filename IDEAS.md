@@ -17,12 +17,21 @@ These are not built. One line each, most useful first in each list.
 - **Data export and deletion:** give a person their data, or remove it, when they ask.
 - **Push notifications:** a message on the phone even when the app is closed.
 
+- **Tighter limits for each department:** managers who only see their own part, and private departments such as HR.
+- **Budgets:** a yearly amount for each department, and purchases taken from it.
+- **Leave balance:** how many days each person has left.
+- **Approval by two people:** large purchases need the head and Finance.
+
 ## School
 
 - **Attendance:** mark who came to each class, and show parents.
 - **Gradebook and transcript:** all grades of a course in one table, and a printable summary.
 - **Parent view:** a read-only login linked to one student.
-- **Terms and holidays:** the timetable stops when school is closed.
+- **Holidays:** the timetable stops when school is closed.
+- **Repeat a course:** a student who failed takes it again in a later semester.
+- **Exams:** exam dates, rooms and marks.
+- **Fees:** what each student owes and has paid.
+- **Move up a year:** a whole class goes to the next year with one button.
 
 ## Hotel
 

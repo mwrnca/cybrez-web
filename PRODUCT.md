@@ -10,7 +10,9 @@ business needs. Each module is a thin layer on top.
 Every organization type has:
 
 - Organizations, members, roles and invitations
-- Projects and tasks, with files on tasks
+- Departments in levels, each with a head. People are invited into a department
+- Projects and tasks in a department, with files, and approval by the head
+- Requests for leave, purchases and other things, answered by the head
 - One calendar with tasks, deadlines, events, classes and deliveries
 - Messages between members, and an announcements board
 - Search that only shows what your role may see
@@ -27,7 +29,7 @@ organization's private data to another.
 
 | Module | For | What it has |
 |---|---|---|
-| School | `school` | Rooms, courses, timetable, events, students, assignments |
+| School | `school` | Rooms, courses, timetable, events, student records, programmes, semesters, course registration, assignments |
 | Hotel | `hotel` | Room types, rooms, bookings, check-in and check-out, housekeeping, guest orders |
 | Logistics | `logistics` | Vehicles, drivers, deliveries, "my deliveries today", proof of delivery |
 
@@ -39,9 +41,10 @@ General organizations use only the shared core.
 2. **Block B:** hotel module
 3. **Block C:** logistics module
 4. **Block D:** the website can be installed on a phone
-5. **Next:** school extras (attendance, gradebook, transcript, parent view), then
+5. **Departments and hierarchy:** heads, approvals, requests and student records
+6. **Next:** school extras (attendance, gradebook, transcript, parent view), then
    a native phone app that wraps the website (`cybrez-mobile`)
-6. **Later:** payments (M-Pesa), SMS, more languages including Swahili, and
+7. **Later:** payments (M-Pesa), SMS, more languages including Swahili, and
    subscription billing
 
 More ideas are in `IDEAS.md`. What works today is in

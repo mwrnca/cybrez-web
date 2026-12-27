@@ -49,8 +49,12 @@ export const BUSINESS_TYPES: BusinessType[] = [
         text: "Add rooms, courses and lecturers, then plan the week. Two classes cannot use the same room or the same lecturer at the same time.",
       },
       {
-        title: "Students and courses",
-        text: "Invite students with a link and enroll them in courses. Each student sees their own courses, timetable and school events.",
+        title: "Student records",
+        text: "Each student has an admission number, a department or class, and a status. They see only their own courses, timetable and school events.",
+      },
+      {
+        title: "Programmes and course registration",
+        text: "For universities and colleges: choose the courses of each year and semester. Students register online, and the head of their department approves.",
       },
       {
         title: "Assignments",
@@ -150,7 +154,7 @@ export const BUSINESS_TYPES: BusinessType[] = [
     highlights: [
       "Projects and tasks with a status and a priority",
       "Comments and files next to the work",
-      "Units, such as departments or branches",
+      "Departments with a head who approves the work",
     ],
     details: [
       {
@@ -162,8 +166,8 @@ export const BUSINESS_TYPES: BusinessType[] = [
         text: "Comment on a task and add its files there, so nobody has to search through old chats.",
       },
       {
-        title: "Units",
-        text: "Group people into departments, branches or teams inside one organization.",
+        title: "Departments",
+        text: "Set up departments, branches or teams, in levels if you need them. Each has a head who gives out the work and approves it.",
       },
     ],
   },
@@ -171,6 +175,14 @@ export const BUSINESS_TYPES: BusinessType[] = [
 
 /** What every kind of organization gets. */
 export const SHARED_FEATURES: { title: string; text: string }[] = [
+  {
+    title: "Departments",
+    text: "Everyone has a place, and every department has a head.",
+  },
+  {
+    title: "Requests",
+    text: "Ask for leave or a purchase. The head of your department answers.",
+  },
   {
     title: "Tasks",
     text: "Who does what, by when, and what is late.",

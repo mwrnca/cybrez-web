@@ -3,6 +3,17 @@
 The full notes for both repos (what works, what does not, how to test, and what
 you must do yourself) are in `Cybrez-core-api/NOTES.md`. Read that first.
 
+## Departments (branch `feature/org-structure`)
+
+- New pages: **Departments**, a page for each department, **My department** and
+  **Requests**. The School page now has tabs for students, programmes,
+  registrations and semesters. Students see **My studies** instead.
+- The server decides who may do what. The website only hides buttons.
+- Accepting an invitation now needs one click, so people first see what they join.
+- Students no longer see menu items that they cannot open.
+- Checked in a real browser at 360 and 1280 pixels as an owner, a Dean, a
+  lecturer, a Registrar, a student, a head of Dispatch, and a signed-out person.
+
 ## The public website (branch `feature/marketing-site`)
 
 ### What was built
@@ -110,7 +121,7 @@ what works today. Plans go under "Coming soon".
 ## What is not included yet
 
 - Rooms, courses, schedules, and events do not have delete buttons.
-- The timetable repeats each week. It does not manage semesters, holidays, or one-time class dates.
+- The timetable repeats each week, all year or in one semester. It does not manage holidays or one-time class dates.
 - Events have one date and start time; they do not have an end time or reminders.
 - Nothing has been deployed.
 

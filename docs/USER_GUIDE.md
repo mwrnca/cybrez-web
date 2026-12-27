@@ -5,7 +5,10 @@
 1. Sign up, then log in.
 2. Open **Organizations** and create one. Choose its type: General, School,
    Hotel or Logistics. The type decides which extra page you get.
-3. The dashboard shows a short setup list for a new organization.
+3. **Set up your departments.** This page opens by itself. Untick what you do
+   not have, change the names, add what is missing, and save.
+4. Invite people **into a department**, and choose one person as its head.
+5. The dashboard shows a short setup list for a new organization.
 
 On a phone, the main pages are in the bar at the bottom. **More** opens the full
 menu and Logout.
@@ -21,6 +24,32 @@ menu and Logout.
 | Viewer | Can only look |
 | Student | Only their own school pages |
 
+There are also **positions** inside a department:
+
+| Position | In short |
+|---|---|
+| Head | Gives out work, approves it, answers requests and invites people, for that department and everything below it. A Dean is the head of a School. |
+| Deputy | Can do the same as the head |
+| Member | Works in the department |
+
+A Dean needs only the role **Employee** plus the position **Head**. The Dean of
+Law then has no power over the School of Business.
+
+## Departments and approvals
+
+- **Departments:** who works where, and who leads each part. Open one to add
+  people, choose the head or invite someone.
+- **My department:** for a head. It shows what waits for approval, what must be
+  given to someone, what is late, and who has how much work.
+- **A task:** the head gives it to a person. That person presses **Start**, then
+  **Hand in for approval**. The head presses **Approve**, or writes what must
+  change and presses **Return**.
+- **Requests:** ask for leave, a purchase or something else. It goes to the head
+  of your department. A head's own request goes one level up. Nobody can approve
+  their own work or request.
+- If a department has no head yet, approvals go one level up, and at the top to
+  the owner and admins.
+
 ## Every organization
 
 - **Calendar:** your tasks, deadlines, events, classes and deliveries.
@@ -28,11 +57,16 @@ menu and Logout.
 - **Messages:** a private chat with one other member.
 - **Projects and tasks:** open a task to work on it, comment and add files.
 - **Search:** only finds what you may open.
-- **Invitations:** the owner invites people. A link there imports many from a
-  CSV file. People in the file must already have an account.
+- **Invitations:** the owner invites anyone. A head invites people into their own
+  department. The person sees the department and position, then presses **Accept
+  and join**. The owner can also import many from a CSV file. People must already
+  have an account; only students can be invited before they have one.
 - **Audit log:** who changed what. For the owner and admins.
 
 ## Hotel
+
+Give the departments **Front Office** and **Housekeeping** a head each. They
+lead that work without being a manager of the whole hotel.
 
 1. **Rooms:** a manager adds a room number and the kind of room.
 2. **Bookings:** press **New booking**, or press an empty day next to a room.
@@ -44,6 +78,9 @@ menu and Logout.
 6. **Housekeeping:** press **Cleaned**, then **Ready**.
 
 ## Logistics
+
+The head of **Dispatch** plans deliveries. The head of **Fleet** looks after
+vehicles and drivers. Neither needs to be a manager.
 
 1. **Vehicles and drivers:** a manager adds vehicles and chooses drivers. A
    driver must be an employee or higher.
@@ -57,17 +94,42 @@ menu and Logout.
 
 ## School
 
-1. An admin adds rooms, courses with a lecturer, and the class schedule.
-2. **Students:** invite students and enroll them in courses.
+First say what kind of school it is: a **university or college**, or a **primary
+or secondary school**. You choose it when you set up departments, or on the
+School page.
+
+1. An admin adds rooms and the class schedule. Heads add the courses of their
+   own department.
+2. **Students:** invite a student into a department or class. The Registry or an
+   admin completes the record: admission number, programme and year.
 3. **Assignments:** lecturers create them. Students upload work and say whether
    they used AI. Lecturers give feedback and a grade.
 4. **AI policy:** the approved tools, and the rule for each course.
+
+**University or college**
+
+1. **Semesters:** the Registry adds a semester and when registration is open.
+2. **Programmes:** for example Bachelor of Laws, 4 years. Under **Courses**,
+   choose the courses of each year and semester, and which are required.
+3. The student opens **School**, ticks courses and presses **Send for approval**.
+4. The head of the student's department approves it under **Registrations**.
+   Only then does the student get the courses and the timetable.
+
+**Primary or secondary school**
+
+Each class, such as Form 1 East, is a department with a class teacher as head.
+Students are placed in a class. They do not register for courses.
+
+A student who leaves or pauses keeps their record. Change the **status** and
+write a reason.
 
 ## When something does not work
 
 | What you see | What to do |
 |---|---|
-| A button is missing | Your role may not allow it. Ask the owner. |
+| A button is missing | Your role or position may not allow it. Ask the head of your department or the owner. |
+| A task cannot be set to done | It needs approval. Press **Hand in for approval**. |
+| A student cannot register | The record needs a programme and a year, and registration must be open. |
 | "This hotel has no rooms yet" | A manager must add a room first. |
 | "CYBREZ cannot be reached" | Check your internet, then press **Try again**. |
 | "This driver already has a delivery" | Choose another driver or another time. |

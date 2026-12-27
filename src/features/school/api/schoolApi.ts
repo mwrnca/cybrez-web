@@ -31,6 +31,9 @@ export interface SchoolCourse {
   public_id: string;
   organization_id: string;
   name: string;
+  code: string | null;
+  unit_id: string | null;
+  unit_name: string | null;
   lecturer_id: string;
   lecturer_name: string;
   ai_policy: CourseAiPolicy;
@@ -141,6 +144,9 @@ export interface SchoolSchedule {
   course_name: string;
   room_id: string;
   room_name: string;
+  /** Empty: every week of the year. */
+  term_id: string | null;
+  term_name: string | null;
   lecturer_id: string;
   lecturer_name: string;
   weekday: number;
@@ -167,10 +173,13 @@ export interface SchoolRoomPayload {
 
 export interface SchoolCoursePayload {
   name: string;
+  code?: string | null;
+  unit_id?: string | null;
   lecturer_id: string;
 }
 
 export interface SchoolSchedulePayload {
+  term_id?: string | null;
   course_id: string;
   room_id: string;
   weekday: number;
@@ -252,10 +261,11 @@ export async function enrollSchoolStudent(
 export async function inviteSchoolStudentByDirectMessage(
   organizationId: string,
   email: string,
+  unitId: string | null,
 ): Promise<SchoolStudentDirectInvite> {
   const response = await api.post<SchoolStudentDirectInvite>(
     `/organizations/${organizationId}/school/invitations/direct-message`,
-    { email },
+    { email, unit_id: unitId },
   );
   return response.data;
 }

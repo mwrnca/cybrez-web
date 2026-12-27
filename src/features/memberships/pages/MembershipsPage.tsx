@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { useAuth } from "@/contexts/useAuth";
 import PageState from "@/components/PageState";
+import { getOpenWork } from "@/features/organizations/api/organizationUnitsApi";
 import MembershipList from "../components/MembershipList";
 
 import {
@@ -58,8 +59,19 @@ export default function MembershipsPage() {
   async function handleRemove(
     userId: string
   ) {
+    // Tell them what this person still has to do, so it can be given away.
+    const open = await getOpenWork(organizationId!, userId).catch(() => []);
+    const list = open
+      .slice(0, 5)
+      .map((task) => `- ${task.title}`)
+      .join("\n");
     const confirmed = window.confirm(
-      "Remove this member from the organization?"
+      "Remove this member from the organization? They also leave their departments." +
+        (open.length
+          ? `\n\nThey still have ${open.length} open ${
+              open.length === 1 ? "task" : "tasks"
+            }:\n${list}\n\nThese need a new person.`
+          : "")
     );
 
     if (!confirmed) {

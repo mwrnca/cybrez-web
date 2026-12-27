@@ -95,3 +95,15 @@ export async function getMyTasks() {
 
   return response.data;
 }
+
+export type TaskStep = "start" | "submit" | "approve" | "return";
+
+export async function moveTask(taskId: string, step: TaskStep, text: string) {
+  const body =
+    step === "submit"
+      ? { result: text }
+      : step === "return"
+        ? { feedback: text }
+        : undefined;
+  return (await api.post<Task>(`/tasks/${taskId}/${step}`, body)).data;
+}

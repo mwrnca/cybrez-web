@@ -127,6 +127,9 @@ export interface ImportResult {
     row: number;
     email: string;
     role: string;
+    department: string;
+    position: string;
+    job_title: string | null;
     status: "ready" | "invited" | "error";
     message: string;
   }[];

@@ -9,6 +9,9 @@ import GuestRoute from "./GuestRoute";
 import OrganizationsPage from "@/features/organizations/pages/OrganizationsPage";
 import OrganizationPage from "@/features/organizations/pages/OrganizationPage";
 import OrganizationUnitsPage from "@/features/organizations/pages/OrganizationUnitsPage";
+import DepartmentPage from "@/features/organizations/pages/DepartmentPage";
+import MyDepartmentPage from "@/features/organizations/pages/MyDepartmentPage";
+import RequestsPage from "@/features/requests/pages/RequestsPage";
 import SchoolPage from "@/features/school/pages/SchoolPage";
 
 import { LoginPage, RegisterPage } from "@/features/auth/pages";
@@ -190,6 +193,21 @@ export default function AppPages() {
             </AppShell>
           </ProtectedRoute>
         }
+      />
+
+      <Route
+        path="/organizations/:organizationId/units/:unitId"
+        element={<ProtectedRoute><AppShell><DepartmentPage /></AppShell></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizations/:organizationId/my-department"
+        element={<ProtectedRoute><AppShell><MyDepartmentPage /></AppShell></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizations/:organizationId/requests"
+        element={<ProtectedRoute><AppShell><RequestsPage /></AppShell></ProtectedRoute>}
       />
 
       <Route

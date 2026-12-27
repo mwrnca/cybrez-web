@@ -10,6 +10,8 @@ export interface Organization {
   slug: string;
   name: string;
   organization_type: OrganizationType;
+  /** Only for schools: university or college, or primary or secondary. */
+  school_level?: "higher" | "basic" | null;
   description: string | null;
   logo_url: string | null;
   is_directory_visible: boolean;
@@ -26,6 +28,7 @@ export interface CreateOrganizationRequest {
 }
 
 export interface UpdateOrganizationRequest {
+  school_level?: "higher" | "basic" | null;
   name?: string;
   organization_type?: OrganizationType;
   description?: string;

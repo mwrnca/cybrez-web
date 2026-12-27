@@ -468,3 +468,247 @@
 .cybrez-work-surface-panel > .cybrez-service-error {
   margin: 0.9rem;
 }
+
+/* Departments */
+
+.cybrez-choice {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cybrez-choice span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.cybrez-choice:hover,
+.cybrez-choice.is-chosen {
+  border-color: var(--color-primary);
+}
+
+.cybrez-choice.is-chosen {
+  background: var(--color-surface-hover);
+}
+
+.cybrez-draft,
+.cybrez-tree {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cybrez-draft li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 9rem 6rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cybrez-draft li[hidden] {
+  display: none;
+}
+
+.cybrez-draft li.is-below {
+  padding-left: 1.75rem;
+}
+
+.cybrez-tree li {
+  padding-left: calc(var(--depth) * clamp(0.75rem, 3vw, 1.75rem));
+}
+
+.cybrez-tree a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.cybrez-tree a:hover {
+  border-color: var(--color-primary);
+}
+
+.cybrez-tree small {
+  color: var(--color-text-muted);
+}
+
+.cybrez-tree-name {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cybrez-tree-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+}
+
+.cybrez-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: var(--font-size-sm);
+}
+
+.cybrez-crumbs a {
+  color: var(--color-text-muted);
+}
+
+.cybrez-crumbs a + a::before {
+  content: "/ ";
+}
+
+.cybrez-inline-form {
+  padding: 0.9rem 0 0;
+  border-top: 1px solid var(--color-border);
+  align-items: end;
+}
+
+.cybrez-module-list a {
+  color: var(--color-text);
+}
+
+.cybrez-module-list a:hover {
+  color: var(--color-primary);
+}
+
+@media (max-width: 700px) {
+  .cybrez-draft li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .cybrez-draft li .cybrez-select {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .cybrez-draft li .cybrez-button {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .cybrez-draft li .cybrez-input {
+    grid-column: 2 / -1;
+  }
+}
+
+.cybrez-history {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  font-size: var(--font-size-sm);
+}
+
+.cybrez-history time {
+  color: var(--color-text-muted);
+}
+
+.cybrez-module details summary {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.cybrez-task-step {
+  margin: 0.75rem clamp(0.75rem, 2vw, 1.5rem) 0;
+}
+
+.cybrez-task-step p {
+  margin: 0;
+}
+
+.cybrez-accept {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 1rem;
+}
+
+.cybrez-accept > div {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.cybrez-accept h1 {
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.cybrez-accept .cybrez-badge {
+  justify-self: start;
+}
+
+.cybrez-accept a.cybrez-button {
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.cybrez-accept a.cybrez-button-primary {
+  color: var(--color-primary-foreground);
+}
+
+.cybrez-facts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.cybrez-facts > div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.cybrez-facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.cybrez-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A form inside a card that already has its own border and padding. */
+.cybrez-plain {
+  padding: 0;
+}
+
+/* The task page forces its own rows, so the step needs !important too. */
+.cybrez-work-surface-page:has(> .cybrez-task-step) {
+  grid-template-rows: auto auto minmax(20rem, 1fr) auto !important;
+  overflow-y: auto !important;
+}
+
+.cybrez-work-surface-page > .cybrez-task-step {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.cybrez-work-surface-page > .cybrez-task-step ~ .cybrez-work-surface {
+  grid-row: 3 !important;
+}
+
+.cybrez-work-surface-page > .cybrez-task-step ~ .cybrez-work-surface-toolbar {
+  grid-row: 4 !important;
+}

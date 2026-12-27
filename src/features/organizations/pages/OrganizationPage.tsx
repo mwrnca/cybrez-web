@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MODULES } from "@/constants/modules";
 import PageState from "@/components/PageState";
 import { useOrganization } from "@/hooks/useOrganization";
+import { usePermissions } from "@/permissions/usePermissions";
 
 import { getOrganization } from "../api/organizationsApi";
 import { updateOrganization } from "../api/organizationsApi";
@@ -13,11 +14,54 @@ import OrganizationForm from "../components/OrganizationForm";
 import { useAuth } from "@/contexts/useAuth";
 import type { UpdateOrganizationRequest } from "@/types/organization";
 
+const STUDENT_CARDS = [
+  {
+    path: "announcements",
+    title: "Announcements",
+    text: "Read the news of the organization.",
+  },
+  { path: "members", title: "Membership", text: "See or leave your membership." },
+];
+
+const STAFF_CARDS = [
+  {
+    path: "projects",
+    title: "Projects",
+    text: "View and manage organization projects.",
+  },
+  {
+    path: "members",
+    title: "Members",
+    text: "Manage organization members and roles.",
+  },
+  {
+    path: "units",
+    title: "Departments",
+    text: "Who works where, and who leads each part.",
+  },
+  {
+    path: "requests",
+    title: "Requests",
+    text: "Ask for leave or a purchase, and answer requests.",
+  },
+  {
+    path: "invitations",
+    title: "Invitations",
+    text: "Invite people to join the organization.",
+  },
+  {
+    path: "activity-log",
+    title: "Activity Log",
+    text: "Review activity within the organization.",
+  },
+];
+
 export default function OrganizationPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { hasRole } = usePermissions();
   const [editingProfile, setEditingProfile] = useState(false);
 
   const { setOrganization } = useOrganization();
@@ -43,6 +87,13 @@ export default function OrganizationPage() {
   });
 
   const module = MODULES[organization?.organization_type ?? "general"];
+  // Students are members, but the staff pages are closed to them.
+  const cards = [
+    ...(module
+      ? [{ path: module.path, title: module.label, text: module.description }]
+      : []),
+    ...(hasRole("viewer") ? STAFF_CARDS : STUDENT_CARDS),
+  ];
   const isOwner = organization?.owner_id === user?.public_id;
 
   useEffect(() => {
@@ -164,126 +215,21 @@ export default function OrganizationPage() {
           </div>
 
           <div className="cybrez-organization-actions">
-            {organization && module && (
+            {cards.map((card) => (
               <button
+                key={card.path}
                 className="cybrez-organization-action cybrez-card"
                 onClick={() =>
-                  navigate(
-                    `/organizations/${organization.public_id}/${module.path}`
-                  )
+                  navigate(`/organizations/${organization!.public_id}/${card.path}`)
                 }
               >
-                <span className="cybrez-action-icon">{module.label[0]}</span>
-
+                <span className="cybrez-action-icon">{card.title[0]}</span>
                 <div>
-                  <h3>{module.label}</h3>
-                  <p>{module.description}</p>
+                  <h3>{card.title}</h3>
+                  <p>{card.text}</p>
                 </div>
               </button>
-            )}
-
-            <button
-              className="cybrez-organization-action cybrez-card"
-              onClick={() =>
-                navigate(
-                  `/organizations/${organization!.public_id}/projects`
-                )
-              }
-            >
-              <span className="cybrez-action-icon">
-                P
-              </span>
-
-              <div>
-                <h3>Projects</h3>
-
-                <p>
-                  View and manage organization
-                  projects.
-                </p>
-              </div>
-            </button>
-
-            <button
-              className="cybrez-organization-action cybrez-card"
-              onClick={() =>
-                navigate(
-                  `/organizations/${organization!.public_id}/members`
-                )
-              }
-            >
-              <span className="cybrez-action-icon">
-                M
-              </span>
-
-              <div>
-                <h3>Members</h3>
-
-                <p>
-                  Manage organization members
-                  and roles.
-                </p>
-              </div>
-            </button>
-
-            <button
-              className="cybrez-organization-action cybrez-card"
-              onClick={() =>
-                navigate(
-                  `/organizations/${organization!.public_id}/units`
-                )
-              }
-            >
-              <span className="cybrez-action-icon">U</span>
-              <div>
-                <h3>Organization units</h3>
-                <p>Manage the organization structure and unit members.</p>
-              </div>
-            </button>
-
-            <button
-              className="cybrez-organization-action cybrez-card"
-              onClick={() =>
-                navigate(
-                  `/organizations/${organization!.public_id}/invitations`
-                )
-              }
-            >
-              <span className="cybrez-action-icon">
-                I
-              </span>
-
-              <div>
-                <h3>Invitations</h3>
-
-                <p>
-                  Invite people to join the
-                  organization.
-                </p>
-              </div>
-            </button>
-
-            <button
-              className="cybrez-organization-action cybrez-card"
-              onClick={() =>
-                navigate(
-                  `/organizations/${organization!.public_id}/activity-log`
-                )
-              }
-            >
-              <span className="cybrez-action-icon">
-                A
-              </span>
-
-              <div>
-                <h3>Activity Log</h3>
-
-                <p>
-                  Review activity within the
-                  organization.
-                </p>
-              </div>
-            </button>
+            ))}
           </div>
         </section>
       </div>

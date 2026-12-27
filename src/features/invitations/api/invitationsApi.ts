@@ -4,6 +4,7 @@ import ENDPOINTS from "@/api/endpoints";
 import type {
   Invitation,
   CreateInvitationRequest,
+  InvitationPreview,
 } from "../types/invitation";
 
 export async function getInvitations(
@@ -35,10 +36,18 @@ export async function createInvitation(
 export async function acceptInvitation(
   token: string
 ) {
-  const response = await api.post(
+  // `placed` is false when the department could not be given.
+  const response = await api.post<Invitation & { placed: boolean }>(
     ENDPOINTS.invitations.accept(token)
   );
 
+  return response.data;
+}
+
+export async function getInvitationPreview(token: string) {
+  const response = await api.get<InvitationPreview>(
+    `/invitations/preview/${encodeURIComponent(token)}`
+  );
   return response.data;
 }
 

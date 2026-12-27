@@ -41,6 +41,14 @@ export interface TaskWorkspace {
   organization_units: WorkspaceUnit[];
 
   assignee: WorkspacePerson | null;
+  reviewer: WorkspacePerson | null;
+  /** Who it goes to when it is handed in. */
+  approvers: WorkspacePerson[];
+  needs_approval: boolean;
+  can_manage: boolean;
+  can_approve: boolean;
+  result: string | null;
+  reviewer_feedback: string | null;
 
   tools: Record<string, unknown>[];
   activity: Record<string, unknown>[];

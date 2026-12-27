@@ -107,11 +107,12 @@ export default function OrganizationsPage() {
       return;
     }
 
-    await createOrganization.mutateAsync(
+    const created = await createOrganization.mutateAsync(
       formData
     );
 
-    setShowForm(false);
+    // The first step for every organization.
+    navigate(`/organizations/${created.public_id}/units`);
   }
 
   const isSaving =

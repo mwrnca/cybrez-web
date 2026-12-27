@@ -5,6 +5,7 @@ import PageState from "@/components/PageState";
 import PermissionGate from "@/components/permissions/PermissionGate";
 import { PERMISSIONS } from "@/permissions/permissions";
 
+import { useMyUnits } from "@/features/organizations/hooks/useOrganizationUnits";
 import ProjectForm from "../components/ProjectForm";
 import { useTasks } from "@/features/tasks/hooks";
 import { loadTaskWorkspaceDraft } from "@/utils/taskWorkspaceStorage";
@@ -40,6 +41,8 @@ export default function ProjectPage() {
   const tasksQuery = useTasks(project?.public_id ?? "");
 
   const [showEditForm, setShowEditForm] = useState(false);
+  const { manages } = useMyUnits(project?.organization_public_id ?? "");
+  const canManage = manages(project?.unit_id);
 
   if (!project && !isLoading && !isError) {
     return (
@@ -123,6 +126,18 @@ export default function ProjectPage() {
                 </p>
               </div>
 
+              {project.unit_name && (
+                <div>
+                  <span className="cybrez-info-label">
+                    Department
+                  </span>
+
+                  <p className="cybrez-info-value">
+                    {project.unit_name}
+                  </p>
+                </div>
+              )}
+
               <div>
                 <span className="cybrez-info-label">
                   Status
@@ -146,7 +161,7 @@ export default function ProjectPage() {
           </section>
 
           {/* EDIT PROJECT */}
-          <section className="cybrez-card cybrez-project-form-card">
+          {canManage && <section className="cybrez-card cybrez-project-form-card">
             <div
               className="cybrez-section-header"
               style={{
@@ -173,6 +188,7 @@ export default function ProjectPage() {
 
             {showEditForm && (
               <ProjectForm
+                organizationId={project.organization_public_id}
                 initialData={project}
                 loading={updateProject.isPending}
                 onSubmit={async (data) => {
@@ -185,7 +201,7 @@ export default function ProjectPage() {
                 }}
               />
             )}
-          </section>
+          </section>}
 
           {/* PROJECT ACTIONS */}
           <section>
@@ -258,9 +274,8 @@ export default function ProjectPage() {
 
             <div className="cybrez-project-management cybrez-card">
 
-              <PermissionGate
-                minimumRole={PERMISSIONS.manageProjects}
-              >
+              {canManage && (
+                <>
                 <div className="cybrez-project-management-row">
                   <div>
                     <h3>{project.is_completed ? "Project completed" : "Complete project"}</h3>
@@ -298,12 +313,11 @@ export default function ProjectPage() {
                     {formatUserFacingError(completeProject.error, "Project completion failed.")}
                   </p>
                 )}
-              </PermissionGate>
+                </>
+              )}
 
               {/* ARCHIVE / UNARCHIVE */}
-              <PermissionGate
-                minimumRole={PERMISSIONS.manageProjects}
-              >
+              {canManage && (
                 <div className="cybrez-project-management-row">
                   <div>
                     <h3>
@@ -349,12 +363,10 @@ export default function ProjectPage() {
                     </button>
                   )}
                 </div>
-              </PermissionGate>
+              )}
 
               {/* RESTORE */}
-              <PermissionGate
-                minimumRole={PERMISSIONS.manageProjects}
-              >
+              {canManage && (
                 <div className="cybrez-project-management-row">
                   <div>
                     <h3>Restore project</h3>
@@ -378,12 +390,15 @@ export default function ProjectPage() {
                       : "Restore"}
                   </button>
                 </div>
-              </PermissionGate>
+              )}
 
             </div>
           </section>
 
           {/* DANGER ZONE */}
+          <PermissionGate
+            minimumRole={PERMISSIONS.deleteProjects}
+          >
           <section className="cybrez-project-danger-zone cybrez-card">
             <div>
               <h2>Delete project</h2>
@@ -393,9 +408,6 @@ export default function ProjectPage() {
               </p>
             </div>
 
-            <PermissionGate
-              minimumRole={PERMISSIONS.deleteProjects}
-            >
               <button
                 className="cybrez-button cybrez-button-danger"
                 disabled={deleteProject.isPending}
@@ -419,8 +431,8 @@ export default function ProjectPage() {
                   ? "Deleting..."
                   : "Delete Project"}
               </button>
-            </PermissionGate>
           </section>
+          </PermissionGate>
 
         </div>
       </div>

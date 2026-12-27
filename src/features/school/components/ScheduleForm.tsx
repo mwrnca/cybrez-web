@@ -6,6 +6,7 @@ import type {
   SchoolSchedule,
   SchoolSchedulePayload,
 } from "../api/schoolApi";
+import type { Term } from "../api/studentsApi";
 
 const WEEKDAYS = [
   "Monday",
@@ -20,6 +21,7 @@ const WEEKDAYS = [
 type Props = {
   courses: SchoolCourse[];
   rooms: SchoolRoom[];
+  terms: Term[];
   schedule: SchoolSchedule | null;
   saving: boolean;
   onSave: (data: SchoolSchedulePayload) => void;
@@ -29,6 +31,7 @@ type Props = {
 export default function ScheduleForm({
   courses,
   rooms,
+  terms,
   schedule,
   saving,
   onSave,
@@ -36,6 +39,7 @@ export default function ScheduleForm({
 }: Props) {
   const [courseId, setCourseId] = useState("");
   const [roomId, setRoomId] = useState("");
+  const [termId, setTermId] = useState("");
   const [weekday, setWeekday] = useState("0");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
@@ -43,6 +47,7 @@ export default function ScheduleForm({
   useEffect(() => {
     setCourseId(schedule?.course_id ?? "");
     setRoomId(schedule?.room_id ?? "");
+    setTermId(schedule?.term_id ?? "");
     setWeekday(String(schedule?.weekday ?? 0));
     setStartTime(schedule?.start_time.slice(0, 5) ?? "");
     setEndTime(schedule?.end_time.slice(0, 5) ?? "");
@@ -53,6 +58,7 @@ export default function ScheduleForm({
     onSave({
       course_id: courseId,
       room_id: roomId,
+      term_id: termId || null,
       weekday: Number(weekday),
       start_time: startTime,
       end_time: endTime,
@@ -92,6 +98,23 @@ export default function ScheduleForm({
           </option>
         ))}
       </select>
+      {terms.length > 0 && (
+        <select
+          className="cybrez-input"
+          aria-label="Semester or term"
+          value={termId}
+          onChange={(event) => setTermId(event.target.value)}
+        >
+          <option value="">All year</option>
+          {terms
+            .filter((term) => term.starts_on)
+            .map((term) => (
+              <option key={term.public_id} value={term.public_id}>
+                {term.name}
+              </option>
+            ))}
+        </select>
+      )}
       <select
         className="cybrez-input"
         aria-label="Day of week"

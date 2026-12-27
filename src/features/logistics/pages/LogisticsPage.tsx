@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 
 import { ErrorNote, Field, ModuleHeader, Tabs } from "@/components/module";
 import PageState from "@/components/PageState";
+import { useMyUnits } from "@/features/organizations/hooks/useOrganizationUnits";
 import { useOrganizationPage } from "@/hooks/useOrganizationPage";
 import { formatUserFacingError } from "@/utils/errorUtils";
 
@@ -26,7 +27,10 @@ export default function LogisticsPage() {
   const { organization, members, can, isLoading, error } =
     useOrganizationPage(organizationId);
   const isLogistics = organization?.organization_type === "logistics";
-  const canManage = can("manager");
+  const lead = useMyUnits(organizationId, isLogistics && can("viewer"));
+  // The heads of Dispatch and Fleet run their own part of this page.
+  const canManage = can("manager") || lead.runs("dispatch");
+  const canManageFleet = can("manager") || lead.runs("fleet");
   const [chosen, setChosen] = useState<Tab | null>(null);
   const tab = chosen ?? (canManage ? "all" : "mine");
   const [status, setStatus] = useState<DeliveryStatus | "">("");
@@ -92,7 +96,7 @@ export default function LogisticsPage() {
             vehicles={vehicles.data ?? []}
             drivers={drivers.data ?? []}
             members={members}
-            canManage={canManage}
+            canManage={canManageFleet}
           />
         ) : (
           <>

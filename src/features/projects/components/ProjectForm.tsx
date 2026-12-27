@@ -5,7 +5,16 @@ import type {
   Project,
 } from "@/types/project";
 
+import { ErrorNote, Field } from "@/components/module";
+import UnitSelect from "@/features/organizations/components/UnitSelect";
+import {
+  useMyUnits,
+  useOrganizationUnits,
+} from "@/features/organizations/hooks/useOrganizationUnits";
+import { formatUserFacingError } from "@/utils/errorUtils";
+
 type Props = {
+  organizationId: string;
   initialData?: Project;
   loading?: boolean;
   onSubmit: (
@@ -14,12 +23,18 @@ type Props = {
 };
 
 export default function ProjectForm({
+  organizationId,
   initialData,
   loading = false,
   onSubmit,
 }: Props) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [unitId, setUnitId] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  const units = useOrganizationUnits(organizationId, !initialData);
+  const mine = useMyUnits(organizationId, !initialData);
+  const orgWide = !!mine.access?.organization_wide;
 
   useEffect(() => {
     if (initialData) {
@@ -33,10 +48,19 @@ export default function ProjectForm({
   ) {
     e.preventDefault();
 
-    await onSubmit({
-      name,
-      description,
-    });
+    setProblem(null);
+    try {
+      await onSubmit({
+        name,
+        description,
+        ...(initialData ? {} : { unit_id: unitId || null }),
+      });
+    } catch (error) {
+      setProblem(
+        formatUserFacingError(error, "This project could not be saved.")
+      );
+      return;
+    }
 
     if (!initialData) {
       setName("");
@@ -74,6 +98,21 @@ export default function ProjectForm({
             rows={5}
           />
         </div>
+
+        {!initialData && !!units.data?.length && (
+          <Field label="Department">
+            <UnitSelect
+              units={units.data}
+              value={unitId}
+              onChange={setUnitId}
+              required={!orgWide}
+              empty={orgWide ? "The whole organization" : "Choose a department"}
+              allow={mine.manages}
+            />
+          </Field>
+        )}
+
+        <ErrorNote message={problem} />
       </div>
 
       <div className="cybrez-form-actions">

@@ -4,6 +4,7 @@ import { MODULES } from "@/constants/modules";
 import { useOrganization } from "@/hooks/useOrganization";
 import { useAuth } from "@/contexts/useAuth";
 import { ROUTES } from "@/routes/routes";
+import { useMyUnits } from "@/features/organizations/hooks/useOrganizationUnits";
 import { usePermissions } from "@/permissions/usePermissions";
 import { useUiStore } from "@/store/uiStore";
 
@@ -43,6 +44,13 @@ export default function Sidebar() {
   const { hasRole } = usePermissions();
   const module = MODULES[organization?.organization_type ?? "general"];
   const navigate = useNavigate();
+  // Students are not staff: no departments or requests for them.
+  const isStaff = hasRole("viewer");
+  const { isLeader, access } = useMyUnits(
+    organization?.public_id ?? "",
+    isStaff
+  );
+  const inUnit = !!access?.units.length;
 
   const sidebarCollapsed = useUiStore(
     (state) => state.sidebarCollapsed
@@ -69,31 +77,58 @@ export default function Sidebar() {
             },
           ]
         : []),
+      ...(isStaff
+        ? [
+            ...(isLeader || inUnit
+              ? [
+                  {
+                    to: `/organizations/${organization.public_id}/my-department`,
+                    label: "My department",
+                    icon: "dashboard" as const,
+                  },
+                ]
+              : []),
+            {
+              to: `/organizations/${organization.public_id}/requests`,
+              label: "Requests",
+              icon: "mail" as const,
+            },
+            {
+              to: `/organizations/${organization.public_id}/units`,
+              label: "Departments",
+              icon: "building" as const,
+            },
+          ]
+        : []),
         {
           to: `/organizations/${organization.public_id}/announcements`,
           label: "Announcements",
           icon: "bell",
         },
-        {
-          to: `/organizations/${organization.public_id}/projects`,
-          label: "Projects",
-          icon: "briefcase",
-        },
-        {
-          to: `/organizations/${organization.public_id}/members`,
-          label: "Members",
-          icon: "users",
-        },
-        {
-          to: `/organizations/${organization.public_id}/invitations`,
-          label: "Invitations",
-          icon: "mail",
-        },
-        {
-          to: `/organizations/${organization.public_id}/activity-log`,
-          label: "Activity Log",
-          icon: "activity",
-        },
+        ...(isStaff
+          ? [
+              {
+                to: `/organizations/${organization.public_id}/projects`,
+                label: "Projects",
+                icon: "briefcase" as const,
+              },
+              {
+                to: `/organizations/${organization.public_id}/members`,
+                label: "Members",
+                icon: "users" as const,
+              },
+              {
+                to: `/organizations/${organization.public_id}/invitations`,
+                label: "Invitations",
+                icon: "mail" as const,
+              },
+              {
+                to: `/organizations/${organization.public_id}/activity-log`,
+                label: "Activity Log",
+                icon: "activity" as const,
+              },
+            ]
+          : []),
         ...(hasRole("admin")
           ? [
               {

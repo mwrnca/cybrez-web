@@ -1,23 +1,34 @@
 import api from "@/lib/axios";
 
+import type {
+  SchoolLevel,
+  SuggestedUnit,
+  UnitFunction,
+  UnitKind,
+  UnitPosition,
+} from "../structure";
+
+export interface UnitLeader {
+  user_id: string;
+  full_name: string;
+  job_title: string | null;
+}
+
 export interface OrganizationUnit {
   public_id: string;
   organization_id: string;
   parent_unit_id: string | null;
   name: string;
   description: string | null;
+  kind: UnitKind;
+  function: UnitFunction | null;
+  head: UnitLeader | null;
+  deputies: UnitLeader[];
+  member_count: number;
+  can_manage: boolean;
+  can_appoint: boolean;
   created_at: string;
   updated_at: string;
-}
-
-export async function getOrganizationUnits(
-  organizationId: string
-): Promise<OrganizationUnit[]> {
-  const response = await api.get<OrganizationUnit[]>(
-    `/organizations/${organizationId}/units`
-  );
-
-  return response.data;
 }
 
 export interface OrganizationUnitMember {
@@ -25,77 +36,160 @@ export interface OrganizationUnitMember {
   user_id: string;
   user_full_name: string;
   user_email: string;
+  position: UnitPosition;
+  job_title: string | null;
+  is_main: boolean;
   created_at: string;
 }
 
 export interface OrganizationUnitPayload {
-  name?: string;
-  description?: string | null;
-  parent_unit_id?: string | null;
+  name: string;
+  kind: UnitKind;
+  description: string | null;
+  parent_unit_id: string | null;
+  function?: UnitFunction | null;
 }
 
-export async function createOrganizationUnit(
-  organizationId: string,
-  data: Required<Pick<OrganizationUnitPayload, "name">> & OrganizationUnitPayload,
-) {
-  const response = await api.post<OrganizationUnit>(
-    `/organizations/${organizationId}/units`,
-    data,
-  );
-
-  return response.data;
+/** What the signed-in person may do with departments here. */
+export interface MyUnitAccess {
+  is_admin: boolean;
+  organization_wide: boolean;
+  managed_unit_ids: string[];
+  functions: string[];
+  units: {
+    unit_id: string;
+    name: string;
+    position: UnitPosition;
+    job_title: string | null;
+    is_main: boolean;
+  }[];
 }
 
-export async function updateOrganizationUnit(
+export interface UnplacedMember {
+  user_id: string;
+  user_full_name: string;
+  user_email: string;
+  role: string;
+}
+
+export interface WorkItem {
+  public_id: string;
+  title: string;
+  project_name: string;
+  unit_name: string | null;
+  assignee_name: string | null;
+  status: string;
+  priority: string;
+  due_date: string | null;
+  submitted_at: string | null;
+}
+
+export interface UnitWork {
+  to_approve: WorkItem[];
+  to_allocate: WorkItem[];
+  late: WorkItem[];
+  people: {
+    user_id: string;
+    full_name: string;
+    job_title: string | null;
+    open_tasks: number;
+    late_tasks: number;
+  }[];
+}
+
+const units = (organizationId: string) =>
+  `/organizations/${organizationId}/units`;
+
+export const getOrganizationUnits = async (organizationId: string) =>
+  (await api.get<OrganizationUnit[]>(units(organizationId))).data;
+
+export const getMyUnitAccess = async (organizationId: string) =>
+  (await api.get<MyUnitAccess>(`${units(organizationId)}/me`)).data;
+
+export const getUnplacedMembers = async (organizationId: string) =>
+  (await api.get<UnplacedMember[]>(`${units(organizationId)}/unplaced`)).data;
+
+export const getUnitWork = async (organizationId: string, unitId?: string) =>
+  (
+    await api.get<UnitWork>(`${units(organizationId)}/work`, {
+      params: { unit_id: unitId },
+    })
+  ).data;
+
+export const setUpOrganizationUnits = async (
   organizationId: string,
-  unitId: string,
+  data: { units: SuggestedUnit[]; school_level?: SchoolLevel | null },
+) =>
+  (await api.post<OrganizationUnit[]>(`${units(organizationId)}/setup`, data))
+    .data;
+
+export const saveOrganizationUnit = async (
+  organizationId: string,
+  unitId: string | null,
   data: OrganizationUnitPayload,
-) {
-  const response = await api.put<OrganizationUnit>(
-    `/organizations/${organizationId}/units/${unitId}`,
-    data,
-  );
+) =>
+  unitId
+    ? (
+        await api.put<OrganizationUnit>(
+          `${units(organizationId)}/${unitId}`,
+          data,
+        )
+      ).data
+    : (await api.post<OrganizationUnit>(units(organizationId), data)).data;
 
-  return response.data;
-}
-
-export async function deleteOrganizationUnit(
+export const deleteOrganizationUnit = async (
   organizationId: string,
   unitId: string,
-) {
-  await api.delete(`/organizations/${organizationId}/units/${unitId}`);
-}
+) => {
+  await api.delete(`${units(organizationId)}/${unitId}`);
+};
 
-export async function getOrganizationUnitMembers(
+export const getOrganizationUnitMembers = async (
   organizationId: string,
   unitId: string,
-) {
-  const response = await api.get<OrganizationUnitMember[]>(
-    `/organizations/${organizationId}/units/${unitId}/members`,
-  );
+) =>
+  (
+    await api.get<OrganizationUnitMember[]>(
+      `${units(organizationId)}/${unitId}/members`,
+    )
+  ).data;
 
-  return response.data;
-}
+export const addOrganizationUnitMember = async (
+  organizationId: string,
+  unitId: string,
+  data: { user_id: string; position: UnitPosition; job_title: string | null },
+) =>
+  (
+    await api.post<OrganizationUnitMember>(
+      `${units(organizationId)}/${unitId}/members`,
+      data,
+    )
+  ).data;
 
-export async function addOrganizationUnitMember(
+export const updateOrganizationUnitMember = async (
   organizationId: string,
   unitId: string,
   userId: string,
-) {
-  const response = await api.post<OrganizationUnitMember>(
-    `/organizations/${organizationId}/units/${unitId}/members`,
-    { user_id: userId },
-  );
+  data: { position?: UnitPosition; job_title?: string | null; is_main?: true },
+) =>
+  (
+    await api.patch<OrganizationUnitMember>(
+      `${units(organizationId)}/${unitId}/members/${userId}`,
+      data,
+    )
+  ).data;
 
-  return response.data;
-}
-
-export async function removeOrganizationUnitMember(
+export const removeOrganizationUnitMember = async (
   organizationId: string,
   unitId: string,
   userId: string,
-) {
-  await api.delete(
-    `/organizations/${organizationId}/units/${unitId}/members/${userId}`,
-  );
-}
+) => {
+  await api.delete(`${units(organizationId)}/${unitId}/members/${userId}`);
+};
+
+export const getOpenWork = async (organizationId: string, userId: string) =>
+  (
+    await api.get<WorkItem[]>(
+      `/organizations/${organizationId}/members/${userId}/open-work`,
+    )
+  ).data;

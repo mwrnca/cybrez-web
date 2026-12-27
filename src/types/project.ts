@@ -4,6 +4,8 @@ export interface Project {
 
   name: string;
   description: string | null;
+  unit_id: string | null;
+  unit_name: string | null;
 
   created_at: string;
   updated_at: string;
@@ -19,6 +21,7 @@ export interface ProjectWorkspaceSnapshotEntry {
 }
 
 export interface CreateProjectRequest {
+  unit_id?: string | null;
   name: string;
   description?: string;
 }

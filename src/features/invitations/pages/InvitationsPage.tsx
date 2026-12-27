@@ -1,7 +1,10 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useState } from "react";
 
 import PageState from "@/components/PageState";
+import { useMyUnits } from "@/features/organizations/hooks/useOrganizationUnits";
+import { POSITION_LABELS } from "@/features/organizations/structure";
+import { useOrganizationPage } from "@/hooks/useOrganizationPage";
 import InvitationForm from "../components/InvitationForm";
 
 import {
@@ -67,6 +70,17 @@ function formatExpiration(expiresAt?: string, accepted?: boolean) {
 export default function InvitationsPage() {
   const { organizationId } = useParams();
 
+  const [search] = useSearchParams();
+  const unitId = search.get("unit") ?? "";
+  const page = useOrganizationPage(organizationId ?? "");
+  const mine = useMyUnits(organizationId ?? "", page.can("viewer"));
+  const isOwner = page.role === "owner";
+  const isSchool = page.organization?.organization_type === "school";
+  const canInvite =
+    isOwner ||
+    !!mine.access?.managed_unit_ids.length ||
+    (isSchool && mine.runs("registry"));
+
   const createInvitation = useCreateInvitation();
   const deleteInvitation = useDeleteInvitation();
   const getInvitationLink = useGetInvitationLink();
@@ -81,7 +95,7 @@ export default function InvitationsPage() {
   } = useInvitations(organizationId ?? "");
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(!!unitId);
   const [resendingId, setResendingId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -113,15 +127,20 @@ export default function InvitationsPage() {
             <span className="cybrez-badge">Team Growth</span>
             <h1>Invitations</h1>
             <p>
-              Invite new members and collaborators to this organization, or{" "}
-              <Link to={`/organizations/${organizationId}/members/import`}>
-                import many from a CSV file
-              </Link>
+              Invite people into their department
+              {isOwner && (
+                <>
+                  , or{" "}
+                  <Link to={`/organizations/${organizationId}/members/import`}>
+                    import many from a CSV file
+                  </Link>
+                </>
+              )}
               .
             </p>
           </div>
 
-          <button
+          {canInvite && <button
             className="cybrez-button cybrez-button-primary"
             onClick={() => {
               setActionError(null);
@@ -129,8 +148,8 @@ export default function InvitationsPage() {
               setShowForm((v) => !v);
             }}
           >
-            {showForm ? "Close Form" : "+ Invite Member"}
-          </button>
+            {showForm ? "Close" : "Invite someone"}
+          </button>}
         </header>
 
         {actionSuccess && (
@@ -148,7 +167,7 @@ export default function InvitationsPage() {
           </div>
         )}
 
-        {actionError && (
+        {actionError && !showForm && (
           <div
             style={{
               padding: "0.75rem 1rem",
@@ -164,9 +183,15 @@ export default function InvitationsPage() {
         )}
 
         {/* INVITATION FORM */}
-        {showForm && (
+        {showForm && canInvite && (
           <section>
             <InvitationForm
+              key={unitId}
+              organizationId={organizationId!}
+              isOwner={isOwner}
+              isSchool={isSchool}
+              unitId={unitId}
+              error={actionError}
               loading={createInvitation.isPending}
               onSubmit={async (formData) => {
                 setActionError(null);
@@ -253,6 +278,22 @@ export default function InvitationsPage() {
                         <span style={{ textTransform: "capitalize" }}>
                           {invitation.role}
                         </span>
+                        {invitation.unit_name && (
+                          <>
+                            <span>•</span>
+                            <span>
+                              {invitation.unit_name}
+                              {invitation.position !== "member" &&
+                                ` (${POSITION_LABELS[invitation.position]})`}
+                            </span>
+                          </>
+                        )}
+                        {invitation.job_title && (
+                          <>
+                            <span>•</span>
+                            <span>{invitation.job_title}</span>
+                          </>
+                        )}
                         <span>•</span>
                         <span>{status}</span>
                         {sentTime && (

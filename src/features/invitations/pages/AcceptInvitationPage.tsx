@@ -1,225 +1,159 @@
-import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { ErrorNote } from "@/components/module";
 import { useAuth } from "@/contexts/useAuth";
-import { useAcceptInvitation } from "../hooks";
+import { POSITION_LABELS } from "@/features/organizations/structure";
 import { formatUserFacingError } from "@/utils/errorUtils";
 
+import { getInvitationPreview } from "../api/invitationsApi";
+import { useAcceptInvitation } from "../hooks";
+
 export default function AcceptInvitationPage() {
-  const { token } = useParams();
+  const token = useParams().token!;
   const { authenticated, loading } = useAuth();
-
-  const {
-    mutate: acceptInvitation,
-    isPending,
-    isSuccess,
-    isError,
-    error,
-    reset,
-  } = useAcceptInvitation();
-
-  const attempted = useRef(false);
-
-  useEffect(() => {
-    if (
-      !loading &&
-      authenticated &&
-      token &&
-      !attempted.current
-    ) {
-      attempted.current = true;
-      acceptInvitation(token);
-    }
-  }, [
-    loading,
-    authenticated,
-    token,
-    acceptInvitation,
-  ]);
-
-  const redirectParam = `?redirect=${encodeURIComponent(
-    `/invitations/accept/${token}`
+  const queryClient = useQueryClient();
+  const accept = useAcceptInvitation();
+  const preview = useQuery({
+    queryKey: ["invitation-preview", token],
+    queryFn: () => getInvitationPreview(token),
+    retry: false,
+  });
+  const redirect = `?redirect=${encodeURIComponent(
+    `/invitations/accept/${token}`,
   )}`;
+  const invitation = preview.data;
+  const closed = !!invitation && (invitation.accepted || invitation.expired);
 
-  if (loading) {
-    return (
-      <div
-        className="cybrez-app-shell"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          minHeight: "100vh",
-        }}
+  const signInLinks = (
+    <>
+      <Link
+        to={`/register${redirect}`}
+        className="cybrez-button cybrez-button-primary"
       >
-        <div className="cybrez-loading-indicator" />
-      </div>
-    );
-  }
+        Create an account and join
+      </Link>
+      <Link
+        to={`/login${redirect}`}
+        className="cybrez-button cybrez-button-secondary"
+      >
+        I have an account: sign in
+      </Link>
+    </>
+  );
 
   return (
-    <div
-      className="cybrez-app-shell"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        minHeight: "100vh",
-        padding: "var(--space-4)",
-      }}
-    >
-      <div
-        className="cybrez-card"
-        style={{
-          width: "100%",
-          maxWidth: "460px",
-          padding: "var(--space-8)",
-          textAlign: "center",
-        }}
-      >
-        <span
-          className="cybrez-badge"
-          style={{ marginBottom: "var(--space-2)" }}
-        >
-          Workspace Invitation
-        </span>
-
-        <h1
-          style={{
-            fontSize: "var(--font-size-2xl)",
-            marginTop: "var(--space-2)",
-          }}
-        >
-          Join Organization
-        </h1>
-
-        <p
-          style={{
-            color: "var(--color-text-muted)",
-            fontSize: "var(--font-size-sm)",
-            marginTop: "var(--space-2)",
-            marginBottom: "var(--space-6)",
-          }}
-        >
-          You have been invited to collaborate on a workspace in{" "}
-          <span className="cybrez-gold">CYBREZ</span>.
-          {authenticated
-            ? " Accepting the invitation now..."
-            : " Create an account or sign in to accept."}
-        </p>
-
-        {!authenticated && (
-          <div
-            style={{
-              display: "grid",
-              gap: "var(--space-3)",
-            }}
-          >
-            <Link
-              to={`/register${redirectParam}`}
-              className="cybrez-button cybrez-button-primary"
-              style={{ textDecoration: "none" }}
-            >
-              Create Account &amp; Join
-            </Link>
-
-            <Link
-              to={`/login${redirectParam}`}
-              className="cybrez-button cybrez-button-secondary"
-              style={{ textDecoration: "none" }}
-            >
-              Already have an account? Sign in
-            </Link>
-          </div>
-        )}
-
-        {authenticated && isPending && (
-          <div
-            className="cybrez-loading-indicator"
-            style={{ margin: "0 auto" }}
-          />
-        )}
-
-        {authenticated && isSuccess && (
-          <div
-            style={{
-              display: "grid",
-              gap: "var(--space-4)",
-            }}
-          >
-            <div
-              style={{
-                padding: "var(--space-4)",
-                background: "var(--color-success-soft)",
-                color: "var(--color-success)",
-                border: "1px solid rgba(34, 197, 94, 0.3)",
-                borderRadius: "var(--radius-md)",
-                fontSize: "var(--font-size-sm)",
-              }}
-            >
-              Invitation accepted successfully! You are now a member.
-            </div>
-
-            <Link
-              to="/dashboard"
-              className="cybrez-button cybrez-button-primary"
-              style={{ textDecoration: "none" }}
-            >
-              Go to Dashboard
-            </Link>
-          </div>
-        )}
-
-        {authenticated && isError && (
-          <div
-            style={{
-              display: "grid",
-              gap: "var(--space-4)",
-            }}
-          >
-            <div
-              style={{
-                padding: "var(--space-3)",
-                background: "var(--color-danger-soft)",
-                color: "var(--color-danger)",
-                border: "1px solid rgba(239, 68, 68, 0.3)",
-                borderRadius: "var(--radius-md)",
-                fontSize: "var(--font-size-sm)",
-              }}
-            >
-              {formatUserFacingError(
-                error,
-                "Failed to accept invitation. The invitation link may have expired or is invalid."
+    <main className="cybrez-accept">
+      <div className="cybrez-card cybrez-module-panel">
+        <span className="cybrez-badge">Invitation</span>
+        {loading || preview.isLoading ? (
+          <>
+            <h1>You are invited</h1>
+            <div className="cybrez-loading-indicator" role="status" />
+            {!authenticated && !loading && signInLinks}
+          </>
+        ) : !invitation ? (
+          <>
+            <h1>This invitation cannot be opened</h1>
+            <ErrorNote
+              message={formatUserFacingError(
+                preview.error,
+                "The link is wrong or was cancelled. Ask for a new one.",
               )}
-            </div>
+            />
+          </>
+        ) : (
+          <>
+            <h1>Join {invitation.organization_name}</h1>
+            <dl className="cybrez-facts">
+              {invitation.unit_name && (
+                <div>
+                  <dt>Department</dt>
+                  <dd>{invitation.unit_name}</dd>
+                </div>
+              )}
+              <div>
+                <dt>As</dt>
+                <dd>
+                  {invitation.role === "student"
+                    ? "Student"
+                    : [
+                        invitation.job_title,
+                        invitation.unit_name
+                          ? POSITION_LABELS[invitation.position]
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(", ") || invitation.role}
+                </dd>
+              </div>
+              {invitation.invited_by_name && (
+                <div>
+                  <dt>Invited by</dt>
+                  <dd>{invitation.invited_by_name}</dd>
+                </div>
+              )}
+            </dl>
 
-            <button
-              className="cybrez-button cybrez-button-secondary"
-              onClick={() => {
-                attempted.current = false;
-                reset();
-              }}
-            >
-              Try Again
-            </button>
-
-            <p
-              style={{
-                fontSize: "var(--font-size-xs)",
-                color: "var(--color-text-subtle)",
-                marginTop: "var(--space-2)",
-              }}
-            >
-              <Link
-                to="/login"
-                style={{ color: "var(--color-primary)" }}
-              >
-                Sign in with a different account
-              </Link>
-            </p>
-          </div>
+            {accept.isSuccess ? (
+              <>
+                <p role="status">
+                  You are in.
+                  {!accept.data.placed &&
+                    " Your department could not be set, so an admin has been told to place you."}
+                </p>
+                <Link
+                  to={`/organizations/${accept.data.organization_id}`}
+                  className="cybrez-button cybrez-button-primary"
+                >
+                  Open {invitation.organization_name}
+                </Link>
+              </>
+            ) : closed ? (
+              <>
+                <p>
+                  {invitation.accepted
+                    ? "This invitation was already used."
+                    : "This invitation has expired. Ask for a new one."}
+                </p>
+                <Link
+                  to={authenticated ? "/dashboard" : "/login"}
+                  className="cybrez-button cybrez-button-secondary"
+                >
+                  {authenticated ? "Go to the dashboard" : "Sign in"}
+                </Link>
+              </>
+            ) : authenticated ? (
+              <>
+                <ErrorNote
+                  message={
+                    accept.error
+                      ? formatUserFacingError(
+                          accept.error,
+                          "The invitation could not be accepted.",
+                        )
+                      : null
+                  }
+                />
+                <button
+                  type="button"
+                  className="cybrez-button cybrez-button-primary"
+                  disabled={accept.isPending}
+                  onClick={() =>
+                    accept.mutate(token, {
+                      onSuccess: () => queryClient.invalidateQueries(),
+                    })
+                  }
+                >
+                  {accept.isPending ? "Joining..." : "Accept and join"}
+                </button>
+              </>
+            ) : (
+              signInLinks
+            )}
+          </>
         )}
       </div>
-    </div>
+    </main>
   );
 }

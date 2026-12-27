@@ -1,4 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
+import { ErrorNote, Field } from "@/components/module";
+import { useMembers } from "@/features/memberships/hooks";
+import { getOrganizationUnitMembers } from "@/features/organizations/api/organizationUnitsApi";
+import UnitSelect from "@/features/organizations/components/UnitSelect";
+import {
+  useMyUnits,
+  useOrganizationUnits,
+} from "@/features/organizations/hooks/useOrganizationUnits";
+import { fromLocalInput, toLocalInput } from "@/utils/dates";
+import { formatUserFacingError } from "@/utils/errorUtils";
 
 import type {
   CreateTaskRequest,
@@ -7,274 +19,251 @@ import type {
   TaskStatus,
 } from "../types/task";
 
-type TaskOrganizationUnit = {
-  public_id: string;
-  name: string;
-  parent_unit_id?: string | null;
+const STATUSES: Record<TaskStatus, string> = {
+  todo: "To do",
+  in_progress: "In progress",
+  blocked: "Blocked",
+  review: "Waiting for approval",
+  done: "Done",
+};
+
+const PRIORITIES: Record<TaskPriority, string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  urgent: "Urgent",
 };
 
 type Props = {
+  organizationId: string;
   initialData?: Task;
-  organizationUnits?: TaskOrganizationUnit[];
-  loading?: boolean;
-  onSubmit: (
-    data: CreateTaskRequest
-  ) => Promise<void>;
+  /** The department of the project, as a first choice. */
+  defaultUnitId?: string | null;
+  onSubmit: (data: CreateTaskRequest) => Promise<void>;
 };
 
 export default function TaskForm({
+  organizationId,
   initialData,
-  organizationUnits = [],
-  loading = false,
+  defaultUnitId,
   onSubmit,
 }: Props) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [status, setStatus] =
-    useState<TaskStatus>("todo");
-  const [priority, setPriority] =
-    useState<TaskPriority>("medium");
-  const [organizationUnitId, setOrganizationUnitId] =
-    useState<string>("");
+  const units = useOrganizationUnits(organizationId);
+  const mine = useMyUnits(organizationId);
+  const members = useMembers(organizationId);
+  const [title, setTitle] = useState(initialData?.title ?? "");
+  const [description, setDescription] = useState(
+    initialData?.description ?? "",
+  );
+  const [status, setStatus] = useState<TaskStatus>(
+    initialData?.status ?? "todo",
+  );
+  const [priority, setPriority] = useState<TaskPriority>(
+    initialData?.priority ?? "medium",
+  );
+  const [unitId, setUnitId] = useState(
+    initialData ? (initialData.organization_unit_id ?? "") : (defaultUnitId ?? ""),
+  );
+  const [assigneeId, setAssigneeId] = useState(initialData?.assignee_id ?? "");
+  const [reviewerId, setReviewerId] = useState(initialData?.reviewer_id ?? "");
+  const [dueDate, setDueDate] = useState(
+    initialData?.due_date ? toLocalInput(initialData.due_date) : "",
+  );
+  // Empty until someone chooses: work of a department needs approval.
+  const [approval, setApproval] = useState<boolean | null>(
+    initialData?.needs_approval ?? null,
+  );
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
-  const organizationUnitOptions = useMemo(() => {
-    const unitsById = new Map(
-      organizationUnits.map((unit) => [unit.public_id, unit]),
-    );
+  const unitPeople = useQuery({
+    queryKey: ["unit-members", organizationId, unitId],
+    queryFn: () => getOrganizationUnitMembers(organizationId, unitId),
+    enabled: !!unitId,
+  });
 
-    return organizationUnits.map((unit) => {
-      const path: string[] = [];
-      const visited = new Set<string>();
-      let current: TaskOrganizationUnit | undefined = unit;
+  const hasUnits = !!units.data?.length;
+  const orgWide = !!mine.access?.organization_wide;
+  // Sent to a department I do not lead: its head chooses who does it.
+  const elsewhere = !!mine.access && !!unitId && !mine.manages(unitId);
+  const needsApproval = approval ?? !!unitId;
+  const inUnit = new Set(unitPeople.data?.map((person) => person.user_id));
+  const staff = (members.data ?? []).filter(
+    (member) => member.role !== "student",
+  );
+  const here = staff.filter((member) => inUnit.has(member.user_id));
+  const others = staff.filter((member) => !inUnit.has(member.user_id));
 
-      while (current && !visited.has(current.public_id)) {
-        visited.add(current.public_id);
-        path.unshift(current.name);
-        current = current.parent_unit_id
-          ? unitsById.get(current.parent_unit_id)
-          : undefined;
-      }
-
-      return {
-        public_id: unit.public_id,
-        label: path.join(" / "),
-      };
-    });
-  }, [organizationUnits]);
-
-  useEffect(() => {
-    if (!initialData) {
-      setTitle("");
-      setDescription("");
-      setStatus("todo");
-      setPriority("medium");
-      setOrganizationUnitId("");
-      return;
-    }
-
-    setTitle(initialData.title);
-    setDescription(initialData.description ?? "");
-    setStatus(initialData.status);
-    setPriority(initialData.priority);
-    setOrganizationUnitId(
-      initialData.organization_unit_id ?? ""
-    );
-  }, [initialData]);
-
-  async function handleSubmit(
-    e: React.FormEvent<HTMLFormElement>
-  ) {
-    e.preventDefault();
-
-    await onSubmit({
-      title,
-      description,
-      status,
-      priority,
-      organization_unit_id:
-        organizationUnitId || null,
-    });
-
-    if (!initialData) {
-      setTitle("");
-      setDescription("");
-      setStatus("todo");
-      setPriority("medium");
-      setOrganizationUnitId("");
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    setProblem(null);
+    try {
+      await onSubmit({
+        title,
+        description,
+        status: elsewhere ? "todo" : status,
+        priority,
+        organization_unit_id: unitId || null,
+        assignee_id: elsewhere ? null : assigneeId || null,
+        reviewer_id: elsewhere || !needsApproval ? null : reviewerId || null,
+        due_date: dueDate ? fromLocalInput(dueDate) : null,
+        needs_approval: elsewhere ? true : needsApproval,
+      });
+    } catch (error) {
+      setProblem(formatUserFacingError(error, "This task could not be saved."));
+    } finally {
+      setSaving(false);
     }
   }
+
+  const option = (member: (typeof staff)[number]) => (
+    <option key={member.user_id} value={member.user_id}>
+      {member.user_full_name}
+    </option>
+  );
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="cybrez-organization-form cybrez-card"
+      className="cybrez-card cybrez-module-panel cybrez-module-form"
     >
-      <div className="cybrez-form-header">
-        <span className="cybrez-badge">
-          {initialData
-            ? "Task Configuration"
-            : "New Task"}
-        </span>
-
-        <h2>
-          {initialData
-            ? "Edit Task"
-            : "Create New Task"}
-        </h2>
-
-        <p>
-          Define the task, its workflow state, priority,
-          and organizational context.
+      <h2>{initialData ? "Edit task" : "New task"}</h2>
+      <Field label="Title">
+        <input
+          className="cybrez-input"
+          value={title}
+          required
+          maxLength={255}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+      </Field>
+      <Field label="What has to be done">
+        <textarea
+          className="cybrez-textarea"
+          value={description}
+          rows={4}
+          onChange={(event) => setDescription(event.target.value)}
+        />
+      </Field>
+      {hasUnits && (
+        <Field label="Department">
+          <UnitSelect
+            units={units.data!}
+            value={unitId}
+            required={!orgWide}
+            empty={orgWide ? "No department" : "Choose a department"}
+            onChange={(id) => {
+              setUnitId(id);
+              setReviewerId("");
+            }}
+          />
+        </Field>
+      )}
+      {elsewhere ? (
+        <p className="cybrez-muted">
+          This goes to another department. Its head chooses who does it.
         </p>
-      </div>
-
-      <div className="cybrez-form-fields">
-        <div className="cybrez-form-field">
-          <span>Task Title</span>
-
-          <input
-            type="text"
-            className="cybrez-input"
-            placeholder="e.g. Implement API rate limiting"
-            value={title}
-            onChange={(e) =>
-              setTitle(e.target.value)
-            }
-            required
-          />
-        </div>
-
-        <div className="cybrez-form-field">
-          <span>Description</span>
-
-          <textarea
-            className="cybrez-textarea"
-            placeholder="Provide task details and acceptance criteria..."
-            value={description}
-            onChange={(e) =>
-              setDescription(e.target.value)
-            }
-            rows={4}
-          />
-        </div>
-
-        <div className="cybrez-form-field">
-          <span>Organization Unit</span>
-
+      ) : (
+        <Field label="Who does it">
           <select
             className="cybrez-select"
-            value={organizationUnitId}
-            onChange={(e) =>
-              setOrganizationUnitId(e.target.value)
+            value={assigneeId}
+            onChange={(event) => setAssigneeId(event.target.value)}
+          >
+            <option value="">Nobody yet</option>
+            {here.length > 0 && (
+              <optgroup label="In this department">{here.map(option)}</optgroup>
+            )}
+            {here.length > 0 ? (
+              <optgroup label="Others">{others.map(option)}</optgroup>
+            ) : (
+              others.map(option)
+            )}
+          </select>
+        </Field>
+      )}
+      <div className="cybrez-two-columns">
+        <Field label="Due">
+          <input
+            className="cybrez-input"
+            type="datetime-local"
+            value={dueDate}
+            onChange={(event) => setDueDate(event.target.value)}
+          />
+        </Field>
+        <Field label="Priority">
+          <select
+            className="cybrez-select"
+            value={priority}
+            onChange={(event) =>
+              setPriority(event.target.value as TaskPriority)
             }
           >
-            <option value="">
-              No organizational unit
-            </option>
-
-            {organizationUnitOptions.map((unit) => (
-              <option
-                key={unit.public_id}
-                value={unit.public_id}
-              >
-                {unit.label}
+            {Object.entries(PRIORITIES).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
               </option>
             ))}
           </select>
-
-          {organizationUnits.length === 0 && (
-            <small>
-              No organization units have been configured
-              for this organization.
-            </small>
+        </Field>
+      </div>
+      {!elsewhere && (
+        <>
+          <label>
+            <input
+              type="checkbox"
+              checked={needsApproval}
+              onChange={(event) => setApproval(event.target.checked)}
+            />{" "}
+            Someone must approve it before it is done
+          </label>
+          {needsApproval && (
+            <Field label="Who approves it">
+              <select
+                className="cybrez-select"
+                value={reviewerId}
+                onChange={(event) => setReviewerId(event.target.value)}
+              >
+                <option value="">
+                  {unitId ? "The head of the department" : "The owner or an admin"}
+                </option>
+                {staff
+                  .filter((member) => member.user_id !== assigneeId)
+                  .map(option)}
+              </select>
+            </Field>
           )}
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit, minmax(200px, 1fr))",
-            gap: "var(--space-4)",
-          }}
-        >
-          <div className="cybrez-form-field">
-            <span>Status</span>
-
+          <Field label="Status">
             <select
               className="cybrez-select"
               value={status}
-              onChange={(e) =>
-                setStatus(
-                  e.target.value as TaskStatus
-                )
-              }
+              onChange={(event) => setStatus(event.target.value as TaskStatus)}
             >
-              <option value="todo">
-                To Do
-              </option>
-
-              <option value="in_progress">
-                In Progress
-              </option>
-
-              <option value="review">
-                Review
-              </option>
-
-              <option value="done">
-                Done
-              </option>
-
-              <option value="blocked">
-                Blocked
-              </option>
-            </select>
-          </div>
-
-          <div className="cybrez-form-field">
-            <span>Priority</span>
-
-            <select
-              className="cybrez-select"
-              value={priority}
-              onChange={(e) =>
-                setPriority(
-                  e.target.value as TaskPriority
+              {Object.entries(STATUSES)
+                .filter(
+                  ([key]) =>
+                    key === initialData?.status ||
+                    !needsApproval ||
+                    (key !== "done" && key !== "review"),
                 )
-              }
-            >
-              <option value="low">
-                Low Priority
-              </option>
-
-              <option value="medium">
-                Medium Priority
-              </option>
-
-              <option value="high">
-                High Priority
-              </option>
-
-              <option value="urgent">
-                Urgent
-              </option>
+                .map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
             </select>
-          </div>
-        </div>
-      </div>
-
-      <div className="cybrez-form-actions">
+          </Field>
+        </>
+      )}
+      <ErrorNote message={problem} />
+      <div>
         <button
           type="submit"
           className="cybrez-button cybrez-button-primary"
-          disabled={loading || !title.trim()}
+          disabled={saving || !title.trim()}
         >
-          {loading
-            ? "Saving..."
-            : initialData
-              ? "Update Task"
-              : "Create Task"}
+          {saving ? "Saving..." : initialData ? "Save task" : "Create task"}
         </button>
       </div>
     </form>

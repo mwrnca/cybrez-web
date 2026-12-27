@@ -10,8 +10,7 @@ import {
   useDeleteProject,
 } from "../hooks";
 
-import PermissionGate from "@/components/permissions/PermissionGate";
-import { PERMISSIONS } from "@/permissions/permissions";
+import { useMyUnits } from "@/features/organizations/hooks/useOrganizationUnits";
 
 export default function ProjectsPage() {
   const { organizationId } = useParams();
@@ -28,6 +27,7 @@ export default function ProjectsPage() {
   const deleteProject = useDeleteProject();
 
   const [showCreate, setShowCreate] = useState(false);
+  const { isLeader } = useMyUnits(organizationId ?? "");
 
   if (!organizationId) {
     return (
@@ -73,14 +73,14 @@ export default function ProjectsPage() {
             gap: "var(--space-4)",
           }}
         >
-          <PermissionGate minimumRole={PERMISSIONS.manageProjects}>
+          {isLeader && (
             <button
               className="cybrez-button cybrez-button-primary"
               onClick={() => setShowCreate((v) => !v)}
             >
               {showCreate ? "Close Form" : "+ Create Project"}
             </button>
-          </PermissionGate>
+          )}
 
           <div className="cybrez-page-header-stat">
             <span>Total Projects</span>
@@ -90,7 +90,6 @@ export default function ProjectsPage() {
       </header>
 
       {showCreate && (
-        <PermissionGate minimumRole={PERMISSIONS.manageProjects}>
           <section className="cybrez-card cybrez-project-form-card">
             <div className="cybrez-section-header">
               <h2>Create Project</h2>
@@ -100,6 +99,7 @@ export default function ProjectsPage() {
             </div>
 
             <ProjectForm
+              organizationId={organizationId}
               loading={createProject.isPending}
               onSubmit={async (data) => {
                 const project = await createProject.mutateAsync({
@@ -112,7 +112,6 @@ export default function ProjectsPage() {
               }}
             />
           </section>
-        </PermissionGate>
       )}
 
       <section>

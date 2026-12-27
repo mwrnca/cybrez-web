@@ -7,7 +7,8 @@ import { importMembers } from "@/features/shared-core/api";
 import { useAction } from "@/hooks/useAction";
 import { useOrganizationPage } from "@/hooks/useOrganizationPage";
 
-const EXAMPLE = "email,role\nperson@example.com,employee\n";
+const COLUMNS = "email,role,department,position,job_title";
+const EXAMPLE = `${COLUMNS}\nperson@example.com,employee,Finance,member,Accountant\n`;
 
 export default function ImportMembersPage() {
   const organizationId = useParams().organizationId!;
@@ -28,13 +29,15 @@ export default function ImportMembersPage() {
           Invite many people to {organization?.name} with a CSV file.
         </ModuleHeader>
         {!can("owner") ? (
-          <ErrorNote message="Only the owner can invite members." />
+          <ErrorNote message="Only the owner can invite many people at once." />
         ) : (
           <section className="cybrez-card cybrez-module-panel cybrez-module-form">
             <p>
-              The first line must be <code>email,role</code>. Then write one
+              The first line must be <code>{COLUMNS}</code>. Then write one
               person per line. Roles: viewer, employee, manager, admin
               {organization?.organization_type === "school" && ", student"}.
+              Write the department as it is called here. Position is head,
+              deputy or member, and may stay empty like the job title.
               Everyone must have a CYBREZ account first.{" "}
               <a
                 href={`data:text/csv;charset=utf-8,${encodeURIComponent(EXAMPLE)}`}
@@ -94,6 +97,9 @@ export default function ImportMembersPage() {
                     <th>Line</th>
                     <th>Email</th>
                     <th>Role</th>
+                    <th>Department</th>
+                    <th>Position</th>
+                    <th>Job title</th>
                     <th>Result</th>
                   </tr>
                 </thead>
@@ -103,6 +109,9 @@ export default function ImportMembersPage() {
                       <td>{row.row}</td>
                       <td>{row.email || "—"}</td>
                       <td>{row.role}</td>
+                      <td>{row.department || "—"}</td>
+                      <td>{row.position || "—"}</td>
+                      <td>{row.job_title || "—"}</td>
                       <td>
                         <StatusPill
                           tone={row.status === "error" ? "danger" : "success"}

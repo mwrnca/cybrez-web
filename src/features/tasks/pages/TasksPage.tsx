@@ -11,10 +11,8 @@ import {
 } from "../hooks";
 
 import { useProject } from "@/features/projects/hooks/useProject";
-import { useOrganizationUnits } from "@/features/organizations/hooks/useOrganizationUnits";
+import { useMyUnits } from "@/features/organizations/hooks/useOrganizationUnits";
 
-import PermissionGate from "@/components/permissions/PermissionGate";
-import { PERMISSIONS } from "@/permissions/permissions";
 
 export default function TasksPage() {
   const { projectId } = useParams();
@@ -32,10 +30,7 @@ export default function TasksPage() {
     isLoading: isProjectLoading,
   } = useProject(projectId!);
 
-  const {
-    data: organizationUnits,
-    isLoading: isUnitsLoading,
-  } = useOrganizationUnits(
+  const { isLeader } = useMyUnits(
     project?.organization_public_id ?? ""
   );
 
@@ -94,9 +89,7 @@ export default function TasksPage() {
               gap: "var(--space-4)",
             }}
           >
-            <PermissionGate
-              minimumRole={PERMISSIONS.manageTasks}
-            >
+            {isLeader && (
               <button
                 className="cybrez-button cybrez-button-primary"
                 onClick={() =>
@@ -107,7 +100,7 @@ export default function TasksPage() {
                   ? "Close Form"
                   : "+ Create Task"}
               </button>
-            </PermissionGate>
+            )}
 
             <div className="cybrez-page-header-stat">
               <span>Total tasks</span>
@@ -121,13 +114,8 @@ export default function TasksPage() {
         {showCreate && (
           <section>
             <TaskForm
-              organizationUnits={
-                organizationUnits ?? []
-              }
-              loading={
-                createTask.isPending ||
-                isUnitsLoading
-              }
+              organizationId={project!.organization_public_id}
+              defaultUnitId={project!.unit_id}
               onSubmit={async (formData) => {
                 const task =
                   await createTask.mutateAsync({

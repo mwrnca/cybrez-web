@@ -19,6 +19,8 @@ export interface Task {
   status: TaskStatus;
   priority: TaskPriority;
   assignee_id: string | null;
+  reviewer_id: string | null;
+  needs_approval: boolean;
   organization_unit_id: string | null;
   due_date: string | null;
   created_at: string;
@@ -32,6 +34,8 @@ export interface CreateTaskRequest {
   status: TaskStatus;
   priority: TaskPriority;
   assignee_id?: string | null;
+  reviewer_id?: string | null;
+  needs_approval?: boolean;
   organization_unit_id?: string | null;
   due_date?: string | null;
 }
@@ -42,6 +46,8 @@ export interface UpdateTaskRequest {
   status: TaskStatus;
   priority: TaskPriority;
   assignee_id?: string | null;
+  reviewer_id?: string | null;
+  needs_approval?: boolean;
   organization_unit_id?: string | null;
   due_date?: string | null;
 }

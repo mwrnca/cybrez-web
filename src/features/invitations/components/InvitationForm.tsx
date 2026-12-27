@@ -1,100 +1,157 @@
 import { useState } from "react";
 
+import { ErrorNote, Field } from "@/components/module";
+import UnitSelect from "@/features/organizations/components/UnitSelect";
+import {
+  useMyUnits,
+  useOrganizationUnits,
+} from "@/features/organizations/hooks/useOrganizationUnits";
+import {
+  POSITION_LABELS,
+  type UnitPosition,
+} from "@/features/organizations/structure";
+
 import type { CreateInvitationRequest } from "../types/invitation";
 
-type Props = {
-  loading?: boolean;
+const ROLES = [
+  { key: "employee", label: "Employee: works in their department" },
+  { key: "viewer", label: "Viewer: can only look" },
+  { key: "manager", label: "Manager: runs the whole organization's work" },
+  { key: "admin", label: "Admin: also changes departments and settings" },
+];
 
-  onSubmit: (
-    data: CreateInvitationRequest
-  ) => Promise<void>;
+type Props = {
+  organizationId: string;
+  isOwner: boolean;
+  isSchool: boolean;
+  /** The department this page was opened from. */
+  unitId?: string;
+  error?: string | null;
+  loading?: boolean;
+  onSubmit: (data: CreateInvitationRequest) => Promise<void>;
 };
 
 export default function InvitationForm({
+  organizationId,
+  isOwner,
+  isSchool,
+  unitId: firstUnit = "",
+  error,
   loading,
   onSubmit,
 }: Props) {
+  const units = useOrganizationUnits(organizationId);
+  const mine = useMyUnits(organizationId);
+  const leads = !!mine.access?.managed_unit_ids.length;
+  const canInviteStaff = isOwner || leads;
+  const [chosenRole, setRole] = useState<string | null>(null);
+  const role = chosenRole ?? (canInviteStaff ? "employee" : "student");
   const [email, setEmail] = useState("");
+  const [unitId, setUnitId] = useState(firstUnit);
+  const [position, setPosition] = useState<UnitPosition>("member");
+  const [jobTitle, setJobTitle] = useState("");
 
-  const [role, setRole] = useState("viewer");
-
-  const [success, setSuccess] = useState(false);
-
-  async function handleSubmit(
-    e: React.FormEvent
-  ) {
-    e.preventDefault();
-    setSuccess(false);
-
-    await onSubmit({
-      email,
-      role,
-    });
-
-    setEmail("");
-    setRole("viewer");
-    setSuccess(true);
-    setTimeout(() => setSuccess(false), 4000);
-  }
+  const isStudent = role === "student";
+  const wide = role === "admin" || role === "manager";
+  const unit = units.data?.find((item) => item.public_id === unitId);
+  const roles = [
+    ...(canInviteStaff ? ROLES.slice(0, isOwner ? 4 : 2) : []),
+    ...(isSchool ? [{ key: "student", label: "Student" }] : []),
+  ];
+  const allow = (id: string) =>
+    isOwner ||
+    !!mine.access?.managed_unit_ids.includes(id) ||
+    (isStudent && mine.runs("registry"));
 
   return (
-    <form onSubmit={handleSubmit} className="cybrez-organization-form cybrez-card">
-      <div className="cybrez-form-header">
-        <span className="cybrez-badge">New invitation</span>
-        <h2>Invite Team Member</h2>
-        <p>Send an invitation to join your organization with an assigned role.</p>
-      </div>
-
-      {success && (
-        <div
-          style={{
-            padding: "var(--space-3)",
-            background: "var(--color-success-soft)",
-            color: "var(--color-success)",
-            border: "1px solid rgba(34, 197, 94, 0.3)",
-            borderRadius: "var(--radius-md)",
-            fontSize: "var(--font-size-sm)",
-          }}
+    <form
+      className="cybrez-card cybrez-module-panel cybrez-module-form"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        await onSubmit({
+          email,
+          role,
+          unit_id: unitId || null,
+          position: isStudent || !unitId ? "member" : position,
+          job_title: isStudent || !unitId ? null : jobTitle.trim() || null,
+        });
+      }}
+    >
+      <h2>Invite someone</h2>
+      <Field label="Email">
+        <input
+          className="cybrez-input"
+          placeholder="person@example.com"
+          type="email"
+          value={email}
+          required
+          onChange={(event) => setEmail(event.target.value)}
+        />
+      </Field>
+      <Field label="Role in the organization">
+        <select
+          className="cybrez-select"
+          value={role}
+          onChange={(event) => setRole(event.target.value)}
         >
-          Invitation sent successfully!
+          {roles.map((item) => (
+            <option key={item.key} value={item.key}>
+              {item.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      {!!units.data?.length && (
+        <Field label={wide ? "Department (optional)" : "Department"}>
+          <UnitSelect
+            units={units.data}
+            value={unitId}
+            onChange={setUnitId}
+            required={!wide}
+            allow={allow}
+          />
+        </Field>
+      )}
+      {!isStudent && unitId && (
+        <div className="cybrez-two-columns">
+          <Field label="Position">
+            <select
+              className="cybrez-select"
+              value={position}
+              onChange={(event) =>
+                setPosition(event.target.value as UnitPosition)
+              }
+            >
+              {Object.entries(POSITION_LABELS).map(([key, label]) => (
+                <option
+                  key={key}
+                  value={key}
+                  disabled={key !== "member" && !isOwner && !unit?.can_appoint}
+                >
+                  {label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Job title (optional)">
+            <input
+              className="cybrez-input"
+              value={jobTitle}
+              maxLength={120}
+              placeholder="Lecturer, Head Chef..."
+              onChange={(event) => setJobTitle(event.target.value)}
+            />
+          </Field>
         </div>
       )}
-
-      <div className="cybrez-form-fields">
-        <div className="cybrez-form-field">
-          <span>Email Address</span>
-          <input
-            className="cybrez-input"
-            placeholder="colleague@company.com"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-
-        <div className="cybrez-form-field">
-          <span>Organization Role</span>
-          <select
-            className="cybrez-select"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-          >
-            <option value="viewer">Viewer (Read-only)</option>
-            <option value="employee">Employee</option>
-            <option value="manager">Manager</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="cybrez-form-actions">
+      <ErrorNote message={error} />
+      <div>
         <button
           type="submit"
           className="cybrez-button cybrez-button-primary"
           disabled={loading || !email.trim()}
         >
-          {loading ? "Sending..." : "Send Invitation"}
+          {loading ? "Sending..." : "Send invitation"}
         </button>
       </div>
     </form>

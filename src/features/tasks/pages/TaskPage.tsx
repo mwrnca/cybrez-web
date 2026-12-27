@@ -2,12 +2,11 @@ import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import PageState from "@/components/PageState";
-import PermissionGate from "@/components/permissions/PermissionGate";
-import { PERMISSIONS } from "@/permissions/permissions";
 
 import TaskWorkspace from "../components/TaskWorkspace";
 import type { WorkBlock } from "@/utils/taskWorkspaceStorage";
 import TaskAttachments from "../components/TaskAttachments";
+import TaskApproval from "../components/TaskApproval";
 import TaskForm from "../components/TaskForm";
 
 import {
@@ -159,16 +158,16 @@ export default function TaskPage() {
               {statusLabel}
             </span>
 
-            {!workspace.project_completed && (
+            {!workspace.project_completed && workspace.can_manage && (
               <button
                 type="button"
-                className="cybrez-button cybrez-button-primary"
+                className="cybrez-button cybrez-button-secondary"
                 onClick={() => {
                   setShowDetails(true);
                   setShowEditForm(true);
                 }}
               >
-                Save
+                Edit
               </button>
             )}
 
@@ -185,6 +184,8 @@ export default function TaskPage() {
             </button>
           </div>
         </header>
+
+        <TaskApproval task={workspace} />
 
         {/* WORK SURFACE */}
         {!showDetails && (
@@ -289,7 +290,7 @@ export default function TaskPage() {
               </div>
 
               <div className="cybrez-work-surface-info-group cybrez-work-surface-info-wide">
-                <span>Organization path</span>
+                <span>Department</span>
 
                 {unitPath.length > 0 ? (
                   <div className="cybrez-work-surface-unit-path">
@@ -306,7 +307,7 @@ export default function TaskPage() {
                     ))}
                   </div>
                 ) : (
-                  <strong>No organizational unit</strong>
+                  <strong>No department</strong>
                 )}
               </div>
             </div>
@@ -351,7 +352,7 @@ export default function TaskPage() {
             />
 
             {/* EDIT */}
-            <section className="cybrez-work-surface-panel">
+            {workspace.can_manage && <section className="cybrez-work-surface-panel">
               <div className="cybrez-work-surface-panel-header">
                 <div>
                   <span className="cybrez-work-surface-kicker">
@@ -399,6 +400,11 @@ export default function TaskPage() {
                       assignee_id:
                         workspace.assignee
                           ?.public_id ?? null,
+                      reviewer_id:
+                        workspace.reviewer
+                          ?.public_id ?? null,
+                      needs_approval:
+                        workspace.needs_approval,
                       organization_unit_id:
                         workspace.organization_unit
                           ?.public_id ?? null,
@@ -408,10 +414,7 @@ export default function TaskPage() {
                       is_archived:
                         workspace.is_archived,
                     }}
-                    organizationUnits={
-                      workspace.organization_units
-                    }
-                    loading={updateTask.isPending}
+                    organizationId={workspace.organization.public_id}
                     onSubmit={async (data) => {
                       await updateTask.mutateAsync({
                         taskId:
@@ -425,10 +428,10 @@ export default function TaskPage() {
                   />
                 </div>
               )}
-            </section>
+            </section>}
 
             {/* LIFECYCLE */}
-            <section className="cybrez-work-surface-panel">
+            {workspace.can_manage && <section className="cybrez-work-surface-panel">
               <div className="cybrez-work-surface-panel-header">
                 <div>
                   <span className="cybrez-work-surface-kicker">
@@ -439,11 +442,6 @@ export default function TaskPage() {
                 </div>
 
                 <div className="cybrez-work-surface-panel-actions">
-                  <PermissionGate
-                    minimumRole={
-                      PERMISSIONS.manageTasks
-                    }
-                  >
                     {!workspace.is_archived ? (
                       <button
                         type="button"
@@ -481,13 +479,7 @@ export default function TaskPage() {
                           : "Unarchive"}
                       </button>
                     )}
-                  </PermissionGate>
 
-                  <PermissionGate
-                    minimumRole={
-                      PERMISSIONS.manageTasks
-                    }
-                  >
                     <button
                       type="button"
                       className="cybrez-button cybrez-button-secondary"
@@ -504,10 +496,9 @@ export default function TaskPage() {
                         ? "Restoring..."
                         : "Restore"}
                     </button>
-                  </PermissionGate>
                 </div>
               </div>
-            </section>
+            </section>}
           </section>
         )}
 

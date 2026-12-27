@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from "react-router-dom";
 
+import { MODULES } from "@/constants/modules";
 import { useOrganization } from "@/hooks/useOrganization";
 import { useAuth } from "@/contexts/useAuth";
 import { ROUTES } from "@/routes/routes";
@@ -87,6 +88,7 @@ export default function Sidebar() {
   const { user, logout } = useAuth();
   const { organization } = useOrganization();
   const { hasRole } = usePermissions();
+  const module = MODULES[organization?.organization_type ?? "general"];
   const navigate = useNavigate();
 
   const sidebarCollapsed = useUiStore(
@@ -105,11 +107,11 @@ export default function Sidebar() {
   const organizationItems: { to: string; label: string; icon: IconName }[] =
     organization
     ? [
-      ...(organization.organization_type === "school"
+      ...(module
         ? [
             {
-              to: `/organizations/${organization.public_id}/school`,
-              label: "School",
+              to: `/organizations/${organization.public_id}/${module.path}`,
+              label: module.label,
               icon: "building" as const,
             },
           ]

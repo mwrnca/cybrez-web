@@ -1,0 +1,249 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
+import { ErrorNote, Field } from "@/components/module";
+import { useAction } from "@/hooks/useAction";
+
+import { HOTEL_KEYS, hotelApi, type Room, type RoomType } from "../api";
+
+export default function RoomsTab({
+  organizationId,
+  rooms,
+  canManage,
+}: {
+  organizationId: string;
+  rooms: Room[];
+  canManage: boolean;
+}) {
+  const api = hotelApi(organizationId);
+  const types = useQuery({
+    queryKey: ["hotel-room-types", organizationId],
+    queryFn: api.roomTypes,
+  });
+  const [type, setType] = useState<RoomType | null>(null);
+  const [typeName, setTypeName] = useState("");
+  const [capacity, setCapacity] = useState(2);
+  const [room, setRoom] = useState<Room | null>(null);
+  const [number, setNumber] = useState("");
+  const [typeId, setTypeId] = useState("");
+
+  function editType(next: RoomType | null) {
+    setType(next);
+    setTypeName(next?.name ?? "");
+    setCapacity(next?.capacity ?? 2);
+  }
+  function editRoom(next: Room | null) {
+    setRoom(next);
+    setNumber(next?.number ?? "");
+    if (next) setTypeId(next.room_type_public_id);
+  }
+
+  const saveType = useAction(
+    () =>
+      api.saveRoomType(type?.public_id ?? null, {
+        name: typeName,
+        description: type?.description ?? null,
+        capacity,
+      }),
+    HOTEL_KEYS,
+    "Unable to save this room type.",
+  );
+  const saveRoom = useAction(
+    () =>
+      api.saveRoom(room?.public_id ?? null, { number, room_type_id: typeId }),
+    HOTEL_KEYS,
+    "Unable to save this room.",
+  );
+  const removeType = useAction(
+    api.deleteRoomType,
+    HOTEL_KEYS,
+    "Unable to delete this room type.",
+  );
+  const removeRoom = useAction(
+    api.deleteRoom,
+    HOTEL_KEYS,
+    "Unable to delete this room.",
+  );
+
+  return (
+    <div className="cybrez-two-columns">
+      <section className="cybrez-card cybrez-module-panel">
+        <h2>1. Room types</h2>
+        {canManage && (
+          <form
+            className="cybrez-module-form cybrez-module-panel"
+            style={{ padding: 0 }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveType.mutate(undefined, { onSuccess: () => editType(null) });
+            }}
+          >
+            <Field label="Name, for example Double">
+              <input
+                className="cybrez-input"
+                value={typeName}
+                onChange={(event) => setTypeName(event.target.value)}
+                maxLength={80}
+                required
+              />
+            </Field>
+            <Field label="Most guests">
+              <input
+                className="cybrez-input"
+                type="number"
+                min={1}
+                max={50}
+                value={capacity}
+                onChange={(event) => setCapacity(Number(event.target.value))}
+                required
+              />
+            </Field>
+            <ErrorNote message={saveType.message ?? removeType.message} />
+            <div className="cybrez-module-actions">
+              <button
+                className="cybrez-button cybrez-button-primary"
+                disabled={saveType.isPending}
+              >
+                {type ? "Save type" : "Add type"}
+              </button>
+              {type && (
+                <button
+                  type="button"
+                  className="cybrez-button cybrez-button-secondary"
+                  onClick={() => editType(null)}
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </form>
+        )}
+        {types.data?.length === 0 && (
+          <p className="cybrez-muted">No room types yet.</p>
+        )}
+        <ul className="cybrez-module-list">
+          {types.data?.map((item) => (
+            <li key={item.public_id}>
+              <div>
+                <strong>{item.name}</strong>
+                <span className="cybrez-muted">Up to {item.capacity} guests</span>
+              </div>
+              {canManage && (
+                <div className="cybrez-module-actions">
+                  <button
+                    type="button"
+                    className="cybrez-button cybrez-button-secondary"
+                    onClick={() => editType(item)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="cybrez-button cybrez-button-danger"
+                    onClick={() => {
+                      if (window.confirm(`Delete ${item.name}?`)) {
+                        removeType.mutate(item.public_id);
+                      }
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="cybrez-card cybrez-module-panel">
+        <h2>2. Rooms</h2>
+        {canManage && (
+          <form
+            className="cybrez-module-form cybrez-module-panel"
+            style={{ padding: 0 }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveRoom.mutate(undefined, { onSuccess: () => editRoom(null) });
+            }}
+          >
+            <Field label="Room number">
+              <input
+                className="cybrez-input"
+                value={number}
+                onChange={(event) => setNumber(event.target.value)}
+                maxLength={20}
+                required
+              />
+            </Field>
+            <Field label="Room type">
+              <select
+                className="cybrez-select"
+                value={typeId}
+                onChange={(event) => setTypeId(event.target.value)}
+                required
+              >
+                <option value="">Choose a type</option>
+                {types.data?.map((item) => (
+                  <option key={item.public_id} value={item.public_id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <ErrorNote message={saveRoom.message ?? removeRoom.message} />
+            <div className="cybrez-module-actions">
+              <button
+                className="cybrez-button cybrez-button-primary"
+                disabled={saveRoom.isPending}
+              >
+                {room ? "Save room" : "Add room"}
+              </button>
+              {room && (
+                <button
+                  type="button"
+                  className="cybrez-button cybrez-button-secondary"
+                  onClick={() => editRoom(null)}
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </form>
+        )}
+        {rooms.length === 0 && <p className="cybrez-muted">No rooms yet.</p>}
+        <ul className="cybrez-module-list">
+          {rooms.map((item) => (
+            <li key={item.public_id}>
+              <div>
+                <strong>Room {item.number}</strong>
+                <span className="cybrez-muted">{item.room_type_name}</span>
+              </div>
+              {canManage && (
+                <div className="cybrez-module-actions">
+                  <button
+                    type="button"
+                    className="cybrez-button cybrez-button-secondary"
+                    onClick={() => editRoom(item)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="cybrez-button cybrez-button-danger"
+                    onClick={() => {
+                      if (window.confirm(`Delete room ${item.number}?`)) {
+                        removeRoom.mutate(item.public_id);
+                      }
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { MODULES } from "@/constants/modules";
 import PageState from "@/components/PageState";
 import { useOrganization } from "@/hooks/useOrganization";
 
@@ -41,6 +42,7 @@ export default function OrganizationPage() {
     },
   });
 
+  const module = MODULES[organization?.organization_type ?? "general"];
   const isOwner = organization?.owner_id === user?.public_id;
 
   useEffect(() => {
@@ -162,19 +164,20 @@ export default function OrganizationPage() {
           </div>
 
           <div className="cybrez-organization-actions">
-            {organization?.organization_type === "school" && (
+            {organization && module && (
               <button
                 className="cybrez-organization-action cybrez-card"
                 onClick={() =>
                   navigate(
-                    `/organizations/${organization.public_id}/school`
+                    `/organizations/${organization.public_id}/${module.path}`
                   )
                 }
               >
-                <span className="cybrez-action-icon">S</span>
+                <span className="cybrez-action-icon">{module.label[0]}</span>
+
                 <div>
-                  <h3>School</h3>
-                  <p>Open the school timetable module.</p>
+                  <h3>{module.label}</h3>
+                  <p>{module.description}</p>
                 </div>
               </button>
             )}

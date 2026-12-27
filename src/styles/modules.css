@@ -193,6 +193,96 @@
   color: var(--color-text-muted);
 }
 
+/* Hotel */
+
+.cybrez-two-columns,
+.cybrez-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.cybrez-board ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cybrez-board li {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.cybrez-stay-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cybrez-stay-table th {
+  padding: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.cybrez-stay-table th.is-today {
+  color: var(--color-primary);
+}
+
+.cybrez-stay-table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.cybrez-stay-table td {
+  min-width: 4rem;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+}
+
+.cybrez-stay-table td button {
+  display: block;
+  width: 100%;
+  max-width: 7rem;
+  height: 2.2rem;
+  overflow: hidden;
+  padding: 0 0.3rem;
+  border-radius: var(--radius-sm, 4px);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cybrez-stay-table td button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.cybrez-stay-table td button:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.cybrez-stay-table td button.is-booked {
+  background: var(--color-info-soft);
+  box-shadow: inset 3px 0 var(--color-info);
+}
+
+.cybrez-stay-table td button.is-checked_in {
+  background: var(--color-success-soft);
+  box-shadow: inset 3px 0 var(--color-success);
+}
+
 /* Calendar */
 
 .cybrez-calendar-bar {

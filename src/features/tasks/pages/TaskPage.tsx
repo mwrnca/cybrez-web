@@ -7,6 +7,7 @@ import { PERMISSIONS } from "@/permissions/permissions";
 
 import TaskWorkspace from "../components/TaskWorkspace";
 import type { WorkBlock } from "@/utils/taskWorkspaceStorage";
+import TaskAttachments from "../components/TaskAttachments";
 import TaskForm from "../components/TaskForm";
 
 import {
@@ -343,6 +344,12 @@ export default function TaskPage() {
               )}
             </section>
 
+            <TaskAttachments
+              taskId={workspace.task_public_id}
+              organizationId={workspace.organization.public_id}
+              completed={workspace.project_completed}
+            />
+
             {/* EDIT */}
             <section className="cybrez-work-surface-panel">
               <div className="cybrez-work-surface-panel-header">
@@ -517,9 +524,10 @@ export default function TaskPage() {
           <button
             type="button"
             className="cybrez-work-surface-tool"
+            onClick={() => setShowDetails(true)}
           >
             <span>↥</span>
-            <span>Import</span>
+            <span>Files</span>
           </button>
 
           <button

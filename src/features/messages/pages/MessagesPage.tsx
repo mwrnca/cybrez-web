@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 
 import PageState from "@/components/PageState";
 import { useAuth } from "@/contexts/useAuth";
+import NewMessageForm from "../components/NewMessageForm";
 import { formatUserFacingError } from "@/utils/errorUtils";
 
 import {
@@ -17,6 +18,7 @@ export default function MessagesPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState("");
+  const [writing, setWriting] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const conversationsQuery = useQuery({
     queryKey: ["conversations"],
@@ -62,8 +64,11 @@ export default function MessagesPage() {
     <div className="cybrez-page">
       <main className="cybrez-messages-page">
         <header className="cybrez-page-header">
-          <div><span className="cybrez-badge">Messages</span><h1>Conversations</h1><p>Private chats about services and school invitations.</p></div>
+          <div><span className="cybrez-badge">Messages</span><h1>Conversations</h1><p>Private chats with members, about services, and invitations.</p></div>
+          <button type="button" className="cybrez-button cybrez-button-primary" onClick={() => setWriting(true)}>New message</button>
         </header>
+        {writing && <NewMessageForm onClose={() => setWriting(false)} />}
+
         <div className="cybrez-message-layout">
           <aside
             className={`cybrez-conversation-list${conversations.length === 0 ? " is-empty" : ""}`}
@@ -83,7 +88,7 @@ export default function MessagesPage() {
                 </span>
                 <time>{new Date(conversation.updated_at).toLocaleDateString()}</time>
               </Link>
-            )) : <p className="cybrez-conversation-empty">No conversations yet. Contact a provider from a service page.</p>}
+            )) : <p className="cybrez-conversation-empty">No conversations yet. Press "New message" to write to a member.</p>}
           </aside>
 
           {conversationId ? (

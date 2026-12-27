@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
 
 import PageState from "@/components/PageState";
@@ -112,7 +112,13 @@ export default function InvitationsPage() {
           <div>
             <span className="cybrez-badge">Team Growth</span>
             <h1>Invitations</h1>
-            <p>Invite new members and collaborators to this organization.</p>
+            <p>
+              Invite new members and collaborators to this organization, or{" "}
+              <Link to={`/organizations/${organizationId}/members/import`}>
+                import many from a CSV file
+              </Link>
+              .
+            </p>
           </div>
 
           <button

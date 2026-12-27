@@ -3,6 +3,7 @@ import PageState from "@/components/PageState";
 import {
   DashboardStats,
   MyDaySection,
+  OrganizationSummary,
   TasksByStatusCard,
   ProjectCountsCard,
   TasksPerMonthCard,
@@ -50,6 +51,8 @@ export default function DashboardPage() {
           error={myDay.isError ? myDay.error : undefined}
           data={myDay.data}
         />
+
+        <OrganizationSummary />
 
         <DashboardStats
           stats={stats.data!}

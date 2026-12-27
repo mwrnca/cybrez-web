@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import type { Notification } from "../types/notification";
 
@@ -13,7 +14,16 @@ type Props = {
 
 const TYPE_ICONS: Record<string, string> = {
   invitation: "📨",
+  announcement: "📣",
+  direct_message: "💬",
 };
+
+function getLink({ type, reference_id: id }: Notification): string | null {
+  if (!id) return null;
+  if (type === "direct_message") return `/messages/${id}`;
+  if (type === "announcement") return `/organizations/${id}/announcements`;
+  return null;
+}
 
 const DEFAULT_ICON = "🔔";
 
@@ -71,6 +81,7 @@ export default function NotificationsList({
         const alreadyAccepted =
           notification.invitation_accepted === true ||
           acceptedTokens.includes(invitationId);
+        const link = getLink(notification);
         const isAccepting = acceptingToken === invitationId;
 
         const icon = TYPE_ICONS[notification.type ?? ""] ?? DEFAULT_ICON;
@@ -175,6 +186,17 @@ export default function NotificationsList({
                 </button>
               )}
 
+              {link && (
+                <Link
+                  className="cybrez-button cybrez-button-primary"
+                  to={link}
+                  onClick={() => {
+                    if (!notification.is_read) onRead(notification.public_id);
+                  }}
+                >
+                  Open
+                </Link>
+              )}
               {!notification.is_read && (
                 <button
                   className="cybrez-button cybrez-button-secondary"

@@ -6,6 +6,7 @@ import "@/styles/variables.css";
 import "@/styles/themes.css";
 import "@/styles/globals.css";
 import "@/styles/components.css";
+import "@/styles/modules.css";
 
 import Root from "@/app/Root";
 import { ThemeProvider } from "@/contexts/ThemeContext";

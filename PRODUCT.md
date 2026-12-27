@@ -2,27 +2,50 @@
 
 CYBREZ is a shared workspace platform with a common core and organization-specific modules.
 
+**CYBREZ is one core plus modules.** Most of the work goes into things every
+business needs. Each module is a thin layer on top.
+
 ## Shared core
 
-Every organization uses the same core capabilities:
+Every organization type has:
 
-- Organizations and members
-- Organization roles and permissions
-- Projects and tasks
-- Invitations
-- Notifications
+- Organizations, members, roles and invitations
+- Projects and tasks, with files on tasks
+- One calendar with tasks, deadlines, events, classes and deliveries
+- Messages between members, and an announcements board
+- Search that only shows what your role may see
+- A dashboard with simple counts
+- Notifications, in the app and by email
+- CSV import of members
+- A first-time setup checklist
+- An audit log for the owner and admins
 
-The shared core is the foundation. Modules add workflows for a particular kind of organization without exposing one organization's private data to another.
+A module adds pages for one kind of organization. It never shows one
+organization's private data to another.
 
 ## Modules
 
-The planned module order is:
+| Module | For | What it has |
+|---|---|---|
+| School | `school` | Rooms, courses, timetable, events, students, assignments |
+| Hotel | `hotel` | Room types, rooms, bookings, check-in and check-out, housekeeping, guest orders |
+| Logistics | `logistics` | Vehicles, drivers, deliveries, "my deliveries today", proof of delivery |
 
-1. **Schools** — rooms, courses, class schedules, weekly timetables, and school events.
-2. **Hotels** — planned for a later phase.
-3. **Logistics** — planned for a later phase.
+General organizations use only the shared core.
 
-Organizations can also be general-purpose workspaces without a specialized module.
+## Build order
+
+1. **Block A:** shared core
+2. **Block B:** hotel module
+3. **Block C:** logistics module
+4. **Block D:** the website can be installed on a phone
+5. **Next:** school extras (attendance, gradebook, transcript, parent view), then
+   a native phone app that wraps the website (`cybrez-mobile`)
+6. **Later:** payments (M-Pesa), SMS, more languages including Swahili, and
+   subscription billing
+
+More ideas are in `IDEAS.md`. What works today is in
+`Cybrez-core-api/NOTES.md`.
 
 ## School module plan
 
@@ -54,4 +77,4 @@ interface. Cover access boundaries and each feature with tests. Use
 migrations and seed data, and document implementation status and test steps in
 `NOTES.md`.
 
-Hotel and logistics modules are not part of this version.
+The school module is built. See the table above for the others.

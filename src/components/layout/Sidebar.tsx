@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useOrganization } from "@/hooks/useOrganization";
 import { useAuth } from "@/contexts/useAuth";
 import { ROUTES } from "@/routes/routes";
+import { usePermissions } from "@/permissions/usePermissions";
 import { useUiStore } from "@/store/uiStore";
 
 type IconName =
@@ -10,6 +11,7 @@ type IconName =
   | "bell"
   | "briefcase"
   | "building"
+  | "calendar"
   | "chevron"
   | "dashboard"
   | "log-out"
@@ -24,6 +26,7 @@ function SidebarIcon({ name }: { name: IconName }) {
     briefcase: "M4 7h16v13H4zM9 7V4h6v3M4 12h16",
     building:
       "M4 21V5l8-3 8 3v16M8 9h1M15 9h1M8 13h1M15 13h1M11 21v-4h2v4",
+    calendar: "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4",
     chevron: "m9 18 6-6-6-6",
     dashboard:
       "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
@@ -83,6 +86,7 @@ function NavItem({
 export default function Sidebar() {
   const { user, logout } = useAuth();
   const { organization } = useOrganization();
+  const { hasRole } = usePermissions();
   const navigate = useNavigate();
 
   const sidebarCollapsed = useUiStore(
@@ -98,32 +102,52 @@ export default function Sidebar() {
     navigate("/login", { replace: true });
   }
 
-  const organizationItems = organization
+  const organizationItems: { to: string; label: string; icon: IconName }[] =
+    organization
     ? [
       ...(organization.organization_type === "school"
         ? [
             {
               to: `/organizations/${organization.public_id}/school`,
               label: "School",
+              icon: "building" as const,
             },
           ]
         : []),
         {
+          to: `/organizations/${organization.public_id}/announcements`,
+          label: "Announcements",
+          icon: "bell",
+        },
+        {
           to: `/organizations/${organization.public_id}/projects`,
           label: "Projects",
+          icon: "briefcase",
         },
         {
           to: `/organizations/${organization.public_id}/members`,
           label: "Members",
+          icon: "users",
         },
         {
           to: `/organizations/${organization.public_id}/invitations`,
           label: "Invitations",
+          icon: "mail",
         },
         {
           to: `/organizations/${organization.public_id}/activity-log`,
           label: "Activity Log",
+          icon: "activity",
         },
+        ...(hasRole("admin")
+          ? [
+              {
+                to: `/organizations/${organization.public_id}/audit-log`,
+                label: "Audit log",
+                icon: "activity" as const,
+              },
+            ]
+          : []),
       ]
     : [];
 
@@ -164,6 +188,8 @@ export default function Sidebar() {
           icon="dashboard"
         />
 
+        <NavItem to="/calendar" label="Calendar" icon="calendar" />
+
         <NavItem
           to={ROUTES.SEARCH}
           label="Search"
@@ -198,17 +224,7 @@ export default function Sidebar() {
                 key={item.to}
                 to={item.to}
                 label={item.label}
-                icon={
-                  item.label === "Projects"
-                    ? "briefcase"
-                    : item.label === "School"
-                      ? "building"
-                    : item.label === "Members"
-                      ? "users"
-                      : item.label === "Invitations"
-                        ? "mail"
-                        : "activity"
-                }
+                icon={item.icon}
                 nested
               />
             ))}

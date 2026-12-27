@@ -36,6 +36,10 @@ import ActivityLogPage from "@/features/activity-log/pages/ActivityLogPage";
 import { CommentsPage, CommentPage } from "@/features/comments/pages";
 import NotificationsPage from "@/features/notifications/pages";
 import NotificationPreferencesPage from "@/features/notifications/pages/NotificationPreferencesPage";
+import CalendarPage from "@/features/calendar/pages/CalendarPage";
+import AnnouncementsPage from "@/features/announcements/pages/AnnouncementsPage";
+import AuditLogPage from "@/features/audit-log/pages/AuditLogPage";
+import ImportMembersPage from "@/features/memberships/pages/ImportMembersPage";
 import PersonasPage from "@/features/personas/pages/PersonasPage";
 import MyServicesPage from "@/features/services/pages/MyServicesPage";
 import MessagesPage from "@/features/messages/pages/MessagesPage";
@@ -327,6 +331,26 @@ export default function AppRoutes() {
             </AppShell>
           </ProtectedRoute>
         }
+      />
+
+      <Route
+        path="/calendar"
+        element={<ProtectedRoute><AppShell><CalendarPage /></AppShell></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizations/:organizationId/announcements"
+        element={<ProtectedRoute><AppShell><AnnouncementsPage /></AppShell></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizations/:organizationId/audit-log"
+        element={<ProtectedRoute><AppShell><AuditLogPage /></AppShell></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizations/:organizationId/members/import"
+        element={<ProtectedRoute><AppShell><ImportMembersPage /></AppShell></ProtectedRoute>}
       />
 
       <Route

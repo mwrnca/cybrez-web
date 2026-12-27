@@ -22,3 +22,11 @@ ReactDOM.createRoot(
     </BrowserRouter>
   </React.StrictMode>
 );
+
+// Makes the website installable. Not while developing: saved files would hide
+// your latest changes.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {
+    // The website works without it.
+  });
+}

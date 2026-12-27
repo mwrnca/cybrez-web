@@ -193,6 +193,16 @@
   color: var(--color-text-muted);
 }
 
+.cybrez-unreachable {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
 /* Hotel */
 
 .cybrez-two-columns,

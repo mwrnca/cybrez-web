@@ -25,6 +25,7 @@ import {
   getToken,
   setToken,
 } from "@/services/storage";
+import { isServerUnreachable } from "@/lib/axios";
 import queryClient from "@/lib/queryClient";
 import { useOrganizationStore } from "@/store/organizationStore";
 
@@ -37,16 +38,23 @@ export function AuthProvider({
 }: Props) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [unreachable, setUnreachable] = useState(false);
 
   async function loadUser() {
     setLoading(true);
+    setUnreachable(false);
 
     try {
       const me = await getCurrentUser();
       setUser(me);
-    } catch {
-      clearTokens();
-      setUser(null);
+    } catch (error) {
+      if (isServerUnreachable(error)) {
+        // A weak signal must not log anyone out.
+        setUnreachable(true);
+      } else {
+        clearTokens();
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }
@@ -120,6 +128,22 @@ export function AuthProvider({
     }),
     [user, loading]
   );
+
+  if (unreachable && !user) {
+    return (
+      <div className="cybrez-unreachable" role="alert">
+        <h1>CYBREZ cannot be reached</h1>
+        <p>Check your internet connection and try again.</p>
+        <button
+          type="button"
+          className="cybrez-button cybrez-button-primary"
+          onClick={loadUser}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   return (
     <AuthContext.Provider value={value}>

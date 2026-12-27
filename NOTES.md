@@ -5,6 +5,12 @@ you must do yourself) are in `Cybrez-core-api/NOTES.md`. Read that first.
 
 ## What works
 
+- **Newest:** calendar, chats, announcements, files on tasks, CSV import, setup
+  checklist, audit log, and the Hotel and Logistics pages.
+- The website can be installed on a phone, and has a bar at the bottom on small
+  screens. The service worker (`public/sw.js`) only runs in the built version,
+  not with `npm run dev`.
+
 - The dashboard's My Day area shows assigned overdue and due-today tasks, a
   lecturer's classes scheduled for today, and up to ten unread notifications.
 - My Day adapts to phone widths and includes loading, error, and empty states.
@@ -33,7 +39,6 @@ you must do yourself) are in `Cybrez-core-api/NOTES.md`. Read that first.
 
 ## What is not included yet
 
-- Hotel and logistics modules are not built.
 - Rooms, courses, schedules, and events do not have delete buttons.
 - The timetable repeats each week. It does not manage semesters, holidays, or one-time class dates.
 - Events have one date and start time; they do not have an end time or reminders.

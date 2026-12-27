@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CYBREZ is offline</title>
+    <style>
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        place-content: center;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #070910;
+        color: #fff;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      img {
+        margin: 0 auto;
+      }
+      button {
+        justify-self: center;
+        padding: 12px 24px;
+        border-radius: 8px;
+        background: #d4af37;
+        color: #070910;
+        border: 0;
+        font: inherit;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <img src="/icons/icon-192.png" alt="" width="96" height="96" />
+    <h1>You are offline</h1>
+    <p>CYBREZ needs the internet. Check your connection and try again.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+    <script>
+      // Come back without a tap as soon as the phone has internet again.
+      addEventListener("online", () => location.reload());
+    </script>
+  </body>
+</html>

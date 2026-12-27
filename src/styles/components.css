@@ -486,73 +486,76 @@
   font-size: var(--font-size-sm);
 }
 
-.cybrez-sidebar.is-collapsed {
-  width: var(--sidebar-collapsed-width);
-  padding-left: var(--space-2);
-  padding-right: var(--space-2);
-}
+/* The icon-only sidebar is for wide screens. Phones use the full-screen menu. */
+@media (min-width: 701px) {
+  .cybrez-sidebar.is-collapsed {
+    width: var(--sidebar-collapsed-width);
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
 
-.cybrez-sidebar.is-collapsed .cybrez-sidebar-brand {
-  justify-content: center;
-  flex-direction: column;
-  gap: var(--space-3);
-}
+  .cybrez-sidebar.is-collapsed .cybrez-sidebar-brand {
+    justify-content: center;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
 
-.cybrez-sidebar.is-collapsed .cybrez-brand-full,
-.cybrez-sidebar.is-collapsed .cybrez-nav-label,
-.cybrez-sidebar.is-collapsed .cybrez-sidebar-section,
-.cybrez-sidebar.is-collapsed .cybrez-user,
-.cybrez-sidebar.is-collapsed .cybrez-logout-label {
-  display: none;
-}
+  .cybrez-sidebar.is-collapsed .cybrez-brand-full,
+  .cybrez-sidebar.is-collapsed .cybrez-nav-label,
+  .cybrez-sidebar.is-collapsed .cybrez-sidebar-section,
+  .cybrez-sidebar.is-collapsed .cybrez-user,
+  .cybrez-sidebar.is-collapsed .cybrez-logout-label {
+    display: none;
+  }
 
-.cybrez-sidebar.is-collapsed .cybrez-brand-mark {
-  display: inline;
-}
+  .cybrez-sidebar.is-collapsed .cybrez-brand-mark {
+    display: inline;
+  }
 
-.cybrez-sidebar.is-collapsed .cybrez-nav-item {
-  justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
-}
+  .cybrez-sidebar.is-collapsed .cybrez-nav-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
 
-.cybrez-sidebar.is-collapsed .cybrez-nav-item-nested {
-  margin-left: 0;
-  padding-left: 0;
-}
+  .cybrez-sidebar.is-collapsed .cybrez-nav-item-nested {
+    margin-left: 0;
+    padding-left: 0;
+  }
 
-.cybrez-sidebar.is-collapsed .cybrez-nav-item[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  left: calc(100% + var(--space-2));
-  top: 50%;
-  z-index: 200;
-  transform: translateY(-50%);
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-text);
-  background: var(--color-surface-secondary);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-md);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  opacity: 0;
-  pointer-events: none;
-  white-space: nowrap;
-  transition: opacity var(--transition-fast);
-}
+  .cybrez-sidebar.is-collapsed .cybrez-nav-item[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + var(--space-2));
+    top: 50%;
+    z-index: 200;
+    transform: translateY(-50%);
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-text);
+    background: var(--color-surface-secondary);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity var(--transition-fast);
+  }
 
-.cybrez-sidebar.is-collapsed .cybrez-nav-item[data-tooltip]:hover::after,
-.cybrez-sidebar.is-collapsed .cybrez-nav-item[data-tooltip]:focus-visible::after {
-  opacity: 1;
-}
+  .cybrez-sidebar.is-collapsed .cybrez-nav-item[data-tooltip]:hover::after,
+  .cybrez-sidebar.is-collapsed .cybrez-nav-item[data-tooltip]:focus-visible::after {
+    opacity: 1;
+  }
 
-.cybrez-sidebar.is-collapsed .cybrez-logout-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
+  .cybrez-sidebar.is-collapsed .cybrez-logout-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
 
@@ -3560,7 +3563,7 @@ body:has(.cybrez-work-surface-page) {
   min-height: 0;
 }
 
-/* On phones the sidebar sits on top, so the workspace takes what is left. */
+/* On phones the workspace fills the space above the bottom bar. */
 @media (max-width: 700px) {
   .cybrez-app-shell > .cybrez-main:has(.cybrez-work-surface-page) {
     flex: 1 1 0;
@@ -5560,55 +5563,127 @@ textarea.cybrez-work-surface-editor-input {
   }
 }
 
-/* MOBILE APP SHELL: prevent the desktop sidebar width from squeezing pages. */
+/* The bar at the bottom of the screen, only on phones. */
+.cybrez-bottom-nav {
+  display: none;
+}
+
+/* MOBILE APP SHELL: the pages get the whole width, the bar at the bottom has
+   the main pages, and "More" opens the sidebar as a full-screen menu. */
 @media (max-width: 700px) {
   .cybrez-app-shell {
+    --bottom-nav-height: calc(60px + env(safe-area-inset-bottom, 0px));
+
     width: 100%;
     min-width: 0;
     flex-direction: column;
+    padding-bottom: var(--bottom-nav-height);
   }
 
   .cybrez-app-shell > .cybrez-sidebar {
-    position: relative !important;
-    inset: auto !important;
-    width: 100% !important;
-    max-width: 100%;
-    min-width: 0;
+    position: fixed;
+    inset: 0 0 var(--bottom-nav-height);
+    width: 100%;
     height: auto;
-    flex: 0 0 auto;
-    padding: 12px;
+    display: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    border: 0;
+  }
+
+  .cybrez-app-shell.is-menu-open > .cybrez-sidebar {
+    display: flex;
+  }
+
+  .cybrez-sidebar-toggle {
+    display: none;
   }
 
   .cybrez-sidebar-nav {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .cybrez-bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 110;
+    height: var(--bottom-nav-height);
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
   }
 
-  .cybrez-nav-item {
+  .cybrez-bottom-nav a,
+  .cybrez-bottom-nav button {
     min-width: 0;
-    padding: 0 8px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 3px;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: 0.7rem;
+    text-decoration: none;
+    cursor: pointer;
   }
 
-  .cybrez-nav-label {
-    min-width: 0;
+  .cybrez-bottom-nav .is-active {
+    color: var(--color-primary);
+  }
+
+  .cybrez-bottom-nav span {
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .cybrez-app-shell > .cybrez-main,
-  .cybrez-sidebar.is-collapsed ~ .cybrez-main {
-    width: 100% !important;
+  .cybrez-app-shell > .cybrez-main {
+    width: 100%;
     max-width: 100%;
     min-width: 0;
-    margin: 0 !important;
-    flex: 0 0 auto;
+    min-height: 0;
+    margin: 0;
+    flex: 1 0 auto;
   }
 
-  .cybrez-main > .cybrez-content {
-    width: 100%;
+  /* The developer tools button would cover "More". */
+  .tsqd-open-btn-container {
+    display: none !important;
+  }
+
+  /* The bar and the menu already have these. */
+  .cybrez-topbar-user > a,
+  .cybrez-topbar-user > span,
+  .cybrez-density-label {
+    display: none;
+  }
+
+  .cybrez-topbar > div:first-child {
     min-width: 0;
-    padding: 14px;
+    flex: 1;
+  }
+
+  .cybrez-topbar-user select {
+    max-width: 7rem;
+  }
+
+  .cybrez-topbar,
+  .cybrez-topbar-user {
+    width: auto;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .cybrez-topbar-context {
+    overflow-wrap: anywhere;
   }
 
   .cybrez-page,
@@ -5619,70 +5694,9 @@ textarea.cybrez-work-surface-editor-input {
     min-width: 0;
   }
 
-  .cybrez-sidebar {
-    padding: 8px 10px;
-    overflow: hidden;
-  }
-
-  .cybrez-sidebar-brand {
-    margin-bottom: 6px;
-  }
-
-  .cybrez-sidebar-nav {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: 4px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .cybrez-sidebar-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .cybrez-sidebar-nav .cybrez-nav-item {
-    flex: 0 0 auto;
-    min-height: 38px;
-    padding: 0 9px;
-  }
-
-  .cybrez-nav-label {
-    margin-left: 7px;
-  }
-
-  .cybrez-sidebar-section {
-    display: none;
-  }
-
-  .cybrez-sidebar-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 6px;
-  }
-
-  .cybrez-user {
-    min-width: 0;
-  }
-
-  .cybrez-user-email {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .cybrez-logout-button {
-    width: auto;
-    min-height: 38px;
-    flex: 0 0 auto;
-    padding: 0 10px;
-  }
-
   .cybrez-main > .cybrez-content {
+    width: 100%;
+    min-width: 0;
     padding: 10px;
   }
 
@@ -5692,5 +5706,18 @@ textarea.cybrez-work-surface-editor-input {
 
   .cybrez-messages-page {
     padding: 10px 0 24px;
+  }
+
+  .cybrez-section-header.school-resource-tabs {
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  /* Smaller text makes iPhones zoom in when you tap a field. */
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }

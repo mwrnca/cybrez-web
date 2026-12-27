@@ -26,6 +26,12 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+/** No answer, or the server itself is in trouble. Not the user's fault. */
+export function isServerUnreachable(error: unknown): boolean {
+  if (!axios.isAxiosError(error)) return false;
+  return !error.response || error.response.status >= 500;
+}
+
 let refreshPromise: Promise<string> | null = null;
 
 async function refreshAccessToken(): Promise<string> {
@@ -93,6 +99,10 @@ api.interceptors.response.use(
 
       return api(originalRequest);
     } catch (refreshError) {
+      if (isServerUnreachable(refreshError)) {
+        return Promise.reject(refreshError);
+      }
+
       clearTokens();
 
       window.dispatchEvent(

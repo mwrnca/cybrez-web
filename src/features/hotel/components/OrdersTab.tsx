@@ -7,26 +7,13 @@ import { dayKey, formatMoment } from "@/utils/dates";
 import { formatUserFacingError } from "@/utils/errorUtils";
 
 import {
+  CATEGORIES,
   HOTEL_KEYS,
   hotelApi,
+  REQUEST_STATUS,
   type OrderCategory,
   type OrderStatus,
 } from "../api";
-
-const CATEGORIES: Record<OrderCategory, string> = {
-  food: "Food",
-  laundry: "Laundry",
-  request: "Request",
-};
-const STATUSES: Record<
-  OrderStatus,
-  { label: string; tone: "info" | "warning" | "success" | "danger" }
-> = {
-  new: { label: "New", tone: "info" },
-  in_progress: { label: "In progress", tone: "warning" },
-  delivered: { label: "Delivered", tone: "success" },
-  cancelled: { label: "Cancelled", tone: "danger" },
-};
 
 export default function OrdersTab({
   organizationId,
@@ -172,8 +159,8 @@ export default function OrdersTab({
                 </span>
               </div>
               <div className="cybrez-module-actions">
-                <StatusPill tone={STATUSES[order.status].tone}>
-                  {STATUSES[order.status].label}
+                <StatusPill tone={REQUEST_STATUS[order.status].tone}>
+                  {REQUEST_STATUS[order.status].label}
                 </StatusPill>
                 {canEdit && ["new", "in_progress"].includes(order.status) && (
                   <>

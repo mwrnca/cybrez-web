@@ -3,20 +3,49 @@ import { useQuery } from "@tanstack/react-query";
 
 import { ErrorNote, Field } from "@/components/module";
 import { useAction } from "@/hooks/useAction";
+import { formatMoney } from "@/utils/money";
 
 import { HOTEL_KEYS, hotelApi, type Room, type RoomType } from "../api";
 
 /** The choice in the list that makes a new room type. */
 const NEW_TYPE = "new";
 
+function PriceField({
+  currency,
+  value,
+  onChange,
+}: {
+  currency: string;
+  value: string;
+  onChange: (price: string) => void;
+}) {
+  return (
+    <Field label={`Price for one night in ${currency} (0 means no price)`}>
+      <input
+        className="cybrez-input"
+        type="number"
+        min={0}
+        max={1_000_000}
+        step="0.01"
+        inputMode="decimal"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        required
+      />
+    </Field>
+  );
+}
+
 export default function RoomsTab({
   organizationId,
   rooms,
   canManage,
+  currency,
 }: {
   organizationId: string;
   rooms: Room[];
   canManage: boolean;
+  currency: string;
 }) {
   const api = hotelApi(organizationId);
   const types = useQuery({
@@ -26,11 +55,13 @@ export default function RoomsTab({
   const [type, setType] = useState<RoomType | null>(null);
   const [typeName, setTypeName] = useState("");
   const [capacity, setCapacity] = useState(2);
+  const [price, setPrice] = useState("0");
   const [room, setRoom] = useState<Room | null>(null);
   const [number, setNumber] = useState("");
   const [typeId, setTypeId] = useState("");
   const [newTypeName, setNewTypeName] = useState("");
   const [newCapacity, setNewCapacity] = useState(2);
+  const [newPrice, setNewPrice] = useState("0");
   // Without any types yet, the first room also makes the first type.
   const makesType = typeId === NEW_TYPE || types.data?.length === 0;
 
@@ -38,6 +69,7 @@ export default function RoomsTab({
     setType(next);
     setTypeName(next?.name ?? "");
     setCapacity(next?.capacity ?? 2);
+    setPrice(String(next?.nightly_price ?? 0));
   }
   function editRoom(next: Room | null) {
     setRoom(next);
@@ -51,6 +83,7 @@ export default function RoomsTab({
         name: typeName,
         description: type?.description ?? null,
         capacity,
+        nightly_price: Number(price),
       }),
     HOTEL_KEYS,
     "Unable to save this room type.",
@@ -63,6 +96,7 @@ export default function RoomsTab({
           name: newTypeName,
           description: null,
           capacity: newCapacity,
+          nightly_price: Number(newPrice),
         });
         roomTypeId = created.data.public_id;
         // If saving the room fails now, trying again must not make it twice.
@@ -158,6 +192,7 @@ export default function RoomsTab({
                     required
                   />
                 </Field>
+                <PriceField currency={currency} value={newPrice} onChange={setNewPrice} />
               </>
             )}
             <ErrorNote message={saveRoom.message ?? removeRoom.message} />
@@ -246,6 +281,7 @@ export default function RoomsTab({
                 required
               />
             </Field>
+            <PriceField currency={currency} value={price} onChange={setPrice} />
             <ErrorNote message={saveType.message ?? removeType.message} />
             <div className="cybrez-module-actions">
               <button
@@ -274,7 +310,11 @@ export default function RoomsTab({
             <li key={item.public_id}>
               <div>
                 <strong>{item.name}</strong>
-                <span className="cybrez-muted">Up to {item.capacity} guests</span>
+                <span className="cybrez-muted">
+                  Up to {item.capacity} guests
+                  {item.nightly_price > 0 &&
+                    ` · ${formatMoney(item.nightly_price, currency)} a night`}
+                </span>
               </div>
               {canManage && (
                 <div className="cybrez-module-actions">

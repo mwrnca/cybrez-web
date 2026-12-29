@@ -39,6 +39,10 @@ import { CommentsPage, CommentPage } from "@/features/comments/pages";
 import NotificationsPage from "@/features/notifications/pages";
 import NotificationPreferencesPage from "@/features/notifications/pages/NotificationPreferencesPage";
 import HotelPage from "@/features/hotel/pages/HotelPage";
+import HotelCodePage from "@/features/hotel/pages/HotelCodePage";
+import KitchenPage from "@/features/restaurant/pages/KitchenPage";
+import RestaurantPage from "@/features/restaurant/pages/RestaurantPage";
+import TableCodesPage from "@/features/restaurant/pages/TableCodesPage";
 import LogisticsPage from "@/features/logistics/pages/LogisticsPage";
 import CalendarPage from "@/features/calendar/pages/CalendarPage";
 import AnnouncementsPage from "@/features/announcements/pages/AnnouncementsPage";
@@ -354,6 +358,26 @@ export default function AppPages() {
       <Route
         path="/organizations/:organizationId/hotel"
         element={<ProtectedRoute><AppShell><HotelPage /></AppShell></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizations/:organizationId/hotel/code"
+        element={<ProtectedRoute><HotelCodePage /></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizations/:organizationId/restaurant"
+        element={<ProtectedRoute><AppShell><RestaurantPage /></AppShell></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizations/:organizationId/restaurant/codes"
+        element={<ProtectedRoute><TableCodesPage /></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizations/:organizationId/kitchen"
+        element={<ProtectedRoute><KitchenPage /></ProtectedRoute>}
       />
 
       <Route

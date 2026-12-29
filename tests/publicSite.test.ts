@@ -89,6 +89,16 @@ test("app pages stay closed for visitors", async () => {
   assert.doesNotMatch(await open("/dashboard"), /My Day/);
 });
 
+test("a guest with a code does not have to sign in", async () => {
+  for (const path of ["/t/abc", "/o/abc", "/stay/abc", "/h/abc"]) {
+    for (const signedIn of [false, true]) {
+      const html = await open(path, signedIn);
+      assert.ok(html.includes("cybrez-guest"), path);
+    }
+    assert.ok(robotsTxt().includes(`Disallow: ${path.replace("abc", "")}`), path);
+  }
+});
+
 test("search engines get a title for every page, and no drafts", () => {
   assert.equal(findSitePage("/about/")?.path, "/about");
   assert.equal(findSitePage("/dashboard"), undefined);

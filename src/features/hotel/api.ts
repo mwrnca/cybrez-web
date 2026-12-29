@@ -10,6 +10,28 @@ export interface RoomType {
   name: string;
   description: string | null;
   capacity: number;
+  nightly_price: number;
+}
+
+export interface Bill {
+  nights: number;
+  nightly_price: number;
+  room: number;
+  food: number;
+  total: number;
+  paid: number;
+  /** Below zero: the guest paid too much. */
+  due: number;
+}
+
+export interface GuestSettings {
+  token: string;
+  online_booking: boolean;
+  self_check_in: boolean;
+  arrival_note: string | null;
+  payment_note: string | null;
+  currency: string;
+  restaurant: { organization_id: string; name: string; is_own: boolean } | null;
 }
 
 export interface Room {
@@ -38,7 +60,24 @@ export interface Booking extends Omit<BookingInput, "room_id"> {
   room_public_id: string;
   room_number: string;
   status: BookingStatus;
+  booked_online: boolean;
+  bill: Bill;
 }
+
+export const CATEGORIES: Record<OrderCategory, string> = {
+  food: "Food",
+  laundry: "Laundry",
+  request: "Request",
+};
+export const REQUEST_STATUS: Record<
+  OrderStatus,
+  { label: string; tone: "info" | "warning" | "success" | "danger" }
+> = {
+  new: { label: "New", tone: "info" },
+  in_progress: { label: "In progress", tone: "warning" },
+  delivered: { label: "Delivered", tone: "success" },
+  cancelled: { label: "Cancelled", tone: "danger" },
+};
 
 export interface Order {
   public_id: string;
@@ -58,7 +97,7 @@ export function hotelApi(organizationId: string) {
     roomTypes: async () => (await api.get<RoomType[]>(`${base}/room-types`)).data,
     saveRoomType: async (
       id: string | null,
-      data: { name: string; description: string | null; capacity: number },
+      data: Omit<RoomType, "public_id">,
     ) =>
       id
         ? api.put<RoomType>(`${base}/room-types/${id}`, data)
@@ -84,6 +123,35 @@ export function hotelApi(organizationId: string) {
         : api.post(`${base}/bookings`, data),
     bookingAction: (id: string, action: "check-in" | "check-out" | "cancel") =>
       api.post(`${base}/bookings/${id}/${action}`),
+    guestLink: async (id: string, renew: boolean) =>
+      (
+        await api.post<{ token: string }>(
+          `${base}/bookings/${id}/guest-link`,
+          undefined,
+          { params: { new: renew } },
+        )
+      ).data.token,
+    setPaid: (id: string, amount: number) =>
+      api.put(`${base}/bookings/${id}/paid`, { amount_paid: amount }),
+
+    guestSettings: async () =>
+      (await api.get<GuestSettings>(`${base}/guest-settings`)).data,
+    saveGuestSettings: (data: Omit<GuestSettings, "token" | "restaurant">) =>
+      api.put(`${base}/guest-settings`, data),
+    restaurantChoices: async () =>
+      (
+        await api.get<{ organization_id: string; name: string }[]>(
+          `${base}/restaurant-choices`,
+        )
+      ).data,
+    /** "none", "own", or the organization of another restaurant. */
+    chooseRestaurant: (choice: string) =>
+      api.put(
+        `${base}/restaurant`,
+        choice === "none" || choice === "own"
+          ? { kind: choice }
+          : { kind: "linked", organization_id: choice },
+      ),
 
     orders: async (openOnly: boolean) =>
       (
@@ -107,5 +175,6 @@ export const HOTEL_KEYS = [
   "hotel-room-types",
   "hotel-bookings",
   "hotel-orders",
+  "hotel-guest-settings",
   "organization-numbers",
 ];

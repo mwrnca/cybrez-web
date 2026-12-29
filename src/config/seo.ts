@@ -45,6 +45,10 @@ export function robotsTxt(): string {
   return `User-agent: *
 Disallow: /dashboard
 Disallow: /invitations/
+Disallow: /t/
+Disallow: /o/
+Disallow: /stay/
+Disallow: /h/
 
 Sitemap: ${SITE.url}/sitemap.xml
 `;

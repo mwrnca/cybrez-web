@@ -106,6 +106,7 @@ export default function OrganizationForm({
               value === "general" ||
               value === "school" ||
               value === "hotel" ||
+              value === "restaurant" ||
               value === "logistics"
             ) {
               setOrganizationType(value);
@@ -115,6 +116,7 @@ export default function OrganizationForm({
           <option value="general">General</option>
           <option value="school">School</option>
           <option value="hotel">Hotel</option>
+          <option value="restaurant">Restaurant</option>
           <option value="logistics">Logistics</option>
         </select>
       </div>

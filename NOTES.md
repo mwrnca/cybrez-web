@@ -3,6 +3,16 @@
 The full notes for both repos (what works, what does not, how to test, and what
 you must do yourself) are in `Cybrez-core-api/NOTES.md`. Read that first.
 
+## Restaurant and guest links (branch `feature/restaurant`)
+
+- New staff pages: **Restaurant** (kitchen, orders and payments, menu, tables,
+  settings), **Kitchen full screen**, two print pages, and **Guest links** in the
+  Hotel page.
+- New pages for guests, without a login: `/t/` a table, `/o/` one order, `/stay/`
+  a hotel stay, `/h/` book a room. They do not load the rest of the app.
+- One new package: `qrcode.react`. It draws the QR code on your own computer.
+  Run `npm install` once after you switch to this branch.
+
 ## Departments (branch `feature/org-structure`)
 
 - New pages: **Departments**, a page for each department, **My department** and

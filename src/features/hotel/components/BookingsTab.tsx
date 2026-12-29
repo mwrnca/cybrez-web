@@ -6,6 +6,7 @@ import { ErrorNote, StatusPill } from "@/components/module";
 import { useAction } from "@/hooks/useAction";
 import { dayKey, formatDay } from "@/utils/dates";
 import { formatUserFacingError } from "@/utils/errorUtils";
+import { formatMoney } from "@/utils/money";
 
 import {
   HOTEL_KEYS,
@@ -15,6 +16,7 @@ import {
   type Room,
 } from "../api";
 import BookingForm from "./BookingForm";
+import BookingGuest from "./BookingGuest";
 
 const DAYS = 14;
 const LABELS: Record<BookingStatus, string> = {
@@ -43,16 +45,19 @@ export default function BookingsTab({
   organizationId,
   rooms,
   canEdit,
+  currency,
   onAddRoom,
 }: {
   organizationId: string;
   rooms: Room[];
   canEdit: boolean;
+  currency: string;
   /** Only for people who may add rooms. */
   onAddRoom?: () => void;
 }) {
   const today = dayKey(new Date());
   const [start, setStart] = useState(today);
+  const [guestOf, setGuestOf] = useState<string | null>(null);
   const [form, setForm] = useState<{
     booking: Booking | null;
     roomId?: string;
@@ -238,6 +243,12 @@ export default function BookingsTab({
                     {booking.guests} {booking.guests === 1 ? "guest" : "guests"}
                     {booking.guest_phone && ` · ${booking.guest_phone}`}
                   </span>
+                  {booking.booked_online && (
+                    <span className="cybrez-muted">Booked by the guest online</span>
+                  )}
+                  {booking.bill.due > 0 && (
+                    <span>To pay: {formatMoney(booking.bill.due, currency)}</span>
+                  )}
                   {booking.notes && (
                     <span className="cybrez-muted">{booking.notes}</span>
                   )}
@@ -246,6 +257,20 @@ export default function BookingsTab({
                   <StatusPill tone={TONES[booking.status]}>
                     {LABELS[booking.status]}
                   </StatusPill>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="cybrez-button cybrez-button-secondary"
+                      aria-expanded={guestOf === booking.public_id}
+                      onClick={() =>
+                        setGuestOf(
+                          guestOf === booking.public_id ? null : booking.public_id,
+                        )
+                      }
+                    >
+                      Bill and link
+                    </button>
+                  )}
                   {canEdit && booking.status === "booked" && (
                     <button
                       type="button"
@@ -297,6 +322,13 @@ export default function BookingsTab({
                     </button>
                   )}
                 </div>
+                {canEdit && guestOf === booking.public_id && (
+                  <BookingGuest
+                    organizationId={organizationId}
+                    booking={booking}
+                    currency={currency}
+                  />
+                )}
               </li>
             ))}
           </ul>

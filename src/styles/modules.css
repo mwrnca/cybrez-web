@@ -484,6 +484,11 @@
   cursor: pointer;
 }
 
+.cybrez-choice input {
+  justify-self: start;
+  width: auto;
+}
+
 .cybrez-choice span {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -711,4 +716,278 @@
 
 .cybrez-work-surface-page > .cybrez-task-step ~ .cybrez-work-surface-toolbar {
   grid-row: 4 !important;
+}
+
+/* Restaurant, and the pages for guests without an account */
+
+.cybrez-guest {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  width: 100%;
+  max-width: 34rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 6rem;
+  scroll-padding-bottom: 5rem;
+}
+
+.cybrez-guest > *,
+.cybrez-guest .cybrez-module-panel > * {
+  min-width: 0;
+}
+
+.cybrez-guest h1 {
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.cybrez-guest p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cybrez-guest a.cybrez-button,
+.cybrez-module a.cybrez-button,
+.cybrez-kitchen-screen a.cybrez-button {
+  text-align: center;
+  text-decoration: none;
+}
+
+.cybrez-guest > footer {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.cybrez-guest-note {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.cybrez-menu,
+.cybrez-order-lines,
+.cybrez-ticket-lines,
+.cybrez-codes {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cybrez-menu > li,
+.cybrez-order-lines > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cybrez-menu > li + li {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.cybrez-menu > li > div:first-child {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cybrez-menu-price {
+  color: var(--color-text-secondary);
+}
+
+.cybrez-order-lines {
+  gap: 0.4rem;
+}
+
+.cybrez-order-lines > li > :last-child {
+  flex-shrink: 0;
+}
+
+.cybrez-quantity {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cybrez-quantity .cybrez-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+.cybrez-order-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  text-decoration: none;
+}
+
+.cybrez-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cybrez-steps li {
+  padding-top: 0.5rem;
+  border-top: 4px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.cybrez-steps li.is-done {
+  border-top-color: var(--color-success);
+  color: var(--color-text);
+}
+
+.cybrez-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.cybrez-check input {
+  flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+}
+
+.cybrez-kitchen-screen {
+  min-height: 100dvh;
+  padding: 1rem;
+}
+
+.cybrez-kitchen li.is-late {
+  border-color: var(--color-danger);
+}
+
+.cybrez-ticket-lines {
+  gap: 0.25rem;
+  font-size: 1.1rem;
+}
+
+.cybrez-board .cybrez-ticket-lines li {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+/* A phone camera needs dark squares on white, also in the dark theme. */
+.cybrez-qr {
+  justify-self: start;
+  display: inline-block;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  background: #fff;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.cybrez-qr svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.cybrez-codes {
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+
+.cybrez-codes > li {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.cybrez-booking-guest {
+  flex: 1 1 100%;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.cybrez-module-list > li > .cybrez-booking-guest .cybrez-order-lines > li {
+  padding: 0;
+  border: 0;
+}
+
+.cybrez-print {
+  min-height: 100dvh;
+  padding: 1rem;
+  background: #fff;
+  color: #111;
+}
+
+.cybrez-print-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cybrez-print-bar .cybrez-muted {
+  color: #444;
+}
+
+.cybrez-print ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cybrez-print li {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 1.25rem 1rem;
+  border: 1px dashed #999;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.cybrez-print .cybrez-qr {
+  justify-self: center;
+}
+
+.cybrez-print b {
+  font-size: 1.4rem;
+}
+
+@media print {
+  .cybrez-print-bar {
+    display: none;
+  }
+
+  .cybrez-print {
+    padding: 0;
+  }
 }

@@ -30,7 +30,8 @@ organization's private data to another.
 | Module | For | What it has |
 |---|---|---|
 | School | `school` | Rooms, courses, timetable, events, student records, programmes, semesters, course registration, assignments |
-| Hotel | `hotel` | Room types, rooms, bookings, check-in and check-out, housekeeping, guest orders |
+| Hotel | `hotel` | Room types with prices, rooms, bookings, check-in and check-out, housekeeping, guest orders, bills, and a page for each guest with a link or QR code |
+| Restaurant | `restaurant`, or inside a hotel | Menu, tables with a QR code, orders without an account, kitchen screen, records |
 | Logistics | `logistics` | Vehicles, drivers, deliveries, "my deliveries today", proof of delivery |
 
 General organizations use only the shared core.
@@ -42,9 +43,11 @@ General organizations use only the shared core.
 3. **Block C:** logistics module
 4. **Block D:** the website can be installed on a phone
 5. **Departments and hierarchy:** heads, approvals, requests and student records
-6. **Next:** school extras (attendance, gradebook, transcript, parent view), then
+6. **Restaurants and guest links:** guests order, check in and check out with a
+   QR code or link
+7. **Next:** school extras (attendance, gradebook, transcript, parent view), then
    a native phone app that wraps the website (`cybrez-mobile`)
-7. **Later:** payments (M-Pesa), SMS, more languages including Swahili, and
+8. **Later:** payments (M-Pesa), SMS, more languages including Swahili, and
    subscription billing
 
 More ideas are in `IDEAS.md`. What works today is in

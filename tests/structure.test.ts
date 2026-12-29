@@ -46,7 +46,7 @@ test("unticking a school also leaves out its departments", () => {
 test("the departments that run a page keep their hidden key", () => {
   const keys = (type: "hotel" | "logistics" | "school") =>
     suggestedUnits(type).flatMap((unit) => unit.function ?? []);
-  assert.deepEqual(keys("hotel"), ["front_office", "housekeeping", "food_beverage"]);
+  assert.deepEqual(keys("hotel"), ["front_office", "housekeeping", "food_beverage", "kitchen"]);
   assert.deepEqual(keys("logistics"), ["dispatch", "fleet"]);
   assert.deepEqual(keys("school"), ["registry"]);
 });

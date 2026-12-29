@@ -8,6 +8,7 @@ export type UnitFunction =
   | "front_office"
   | "housekeeping"
   | "food_beverage"
+  | "kitchen"
   | "dispatch"
   | "fleet";
 
@@ -35,7 +36,9 @@ export const FUNCTIONS: Partial<
     front_office: "Bookings",
     housekeeping: "Housekeeping",
     food_beverage: "Guest orders",
+    kitchen: "The restaurant kitchen",
   },
+  restaurant: { kitchen: "The kitchen and the menu" },
   logistics: { dispatch: "Deliveries", fleet: "Vehicles and drivers" },
 };
 
@@ -119,7 +122,7 @@ const form = (year: number): SuggestedUnit => ({
 
 /** The first list we offer. People untick, rename and add before saving. */
 export function suggestedUnits(
-  type: "general" | "school" | "hotel" | "logistics",
+  type: "general" | "school" | "hotel" | "restaurant" | "logistics",
   level: SchoolLevel | null = null,
 ): SuggestedUnit[] {
   if (type === "school" && level === "basic") {
@@ -154,11 +157,19 @@ export function suggestedUnits(
       department("Front Office", { function: "front_office" }),
       department("Housekeeping", { function: "housekeeping" }),
       department("Food and Beverage", { function: "food_beverage" }),
-      department("Kitchen"),
+      department("Kitchen", { function: "kitchen" }),
       department("Maintenance"),
       department("Finance"),
       department("HR"),
       department("Security"),
+    ];
+  }
+  if (type === "restaurant") {
+    return [
+      department("Kitchen", { function: "kitchen" }),
+      department("Service and Counter"),
+      department("Stock"),
+      department("Finance"),
     ];
   }
   if (type === "logistics") {

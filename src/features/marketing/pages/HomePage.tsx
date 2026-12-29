@@ -58,8 +58,8 @@ export default function HomePage() {
               One login to run your <span>whole organization</span>
             </h1>
             <p className="cybrez-site-lead">
-              Run a school, a hotel, a logistics company or a team from one
-              place. Each person signs in once and sees what their role allows.
+              Run a school, a hotel, a restaurant, a logistics company or a team
+              from one place. Each person signs in once and sees what their role allows.
             </p>
             <div className="cybrez-site-actions">
               <StartButton />

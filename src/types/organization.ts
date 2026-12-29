@@ -2,6 +2,7 @@ export type OrganizationType =
   | "general"
   | "school"
   | "hotel"
+  | "restaurant"
   | "logistics";
 
 export interface Organization {

@@ -38,13 +38,13 @@ export const SITE_PAGES: SitePage[] = [
     path: "/",
     title: "CYBREZ | One login to run your organization",
     description:
-      "Run a school, a hotel, a logistics company or a team with one login. Tasks, calendar, messages and the tools your kind of work needs.",
+      "Run a school, a hotel, a restaurant, a logistics company or a team with one login. Tasks, calendar, messages and the tools your kind of work needs.",
   },
   {
     path: "/features",
     title: "Features | CYBREZ",
     description:
-      "What CYBREZ does for schools, hotels, logistics companies and teams, and the tools every organization gets.",
+      "What CYBREZ does for schools, hotels, restaurants, logistics companies and teams, and the tools every organization gets.",
   },
   {
     path: "/about",

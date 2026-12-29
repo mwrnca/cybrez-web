@@ -4,7 +4,7 @@
 
 1. Sign up, then log in.
 2. Open **Organizations** and create one. Choose its type: General, School,
-   Hotel or Logistics. The type decides which extra page you get.
+   Hotel, Restaurant or Logistics. The type decides which extra page you get.
 3. **Set up your departments.** This page opens by itself. Untick what you do
    not have, change the names, add what is missing, and save.
 4. Invite people **into a department**, and choose one person as its head.
@@ -77,6 +77,38 @@ lead that work without being a manager of the whole hotel.
 5. **Check out:** finish the open orders first. The room moves to "To clean".
 6. **Housekeeping:** press **Cleaned**, then **Ready**.
 
+### Let guests do it themselves
+
+1. **Rooms:** give each kind of room a price for one night.
+2. **Guest links:** choose what guests may do. Write where the key is and how to
+   pay. Put the code of the hotel at the door. New guests scan it and book.
+3. **Bookings > Bill and link:** every guest has their own link and code. Send it
+   to them. On that page they check in, order, ask for things, see the bill and
+   check out.
+4. When a guest pays, open **Bill and link** and save the amount. After that, the
+   guest can check out. CYBREZ does not take the money itself.
+5. **Guest links > Restaurant:** choose "A restaurant inside this hotel", or a
+   restaurant that you also run. Food goes to that kitchen and onto the room bill.
+
+A guest's link is like a key. If it gets into the wrong hands, press **New link**.
+
+## Restaurant
+
+1. **Menu:** add dishes and drinks with a heading and a price.
+2. **Tables and QR codes:** add your tables, then **Print all codes**. "Takeaway"
+   or "Bar" can have a code too.
+3. Guests scan the code, choose, and press **Send to the kitchen**. They need no
+   app and no account.
+4. **Kitchen:** new orders appear by themselves. Press **Start cooking**,
+   **Ready**, then **Served**. **Kitchen full screen** is for a screen on the
+   wall. Press **Turn sound on** once to hear new orders.
+5. **Orders and payments:** press **Mark as paid** when the guest pays. Managers
+   also see the totals for one day or many.
+6. **Settings:** open or close the kitchen, and write how guests can pay.
+
+Give the department **Kitchen** a head. The head chef can then change the menu.
+Everyone in that department can move orders.
+
 ## Logistics
 
 The head of **Dispatch** plans deliveries. The head of **Fleet** looks after
@@ -131,6 +163,9 @@ write a reason.
 | A task cannot be set to done | It needs approval. Press **Hand in for approval**. |
 | A student cannot register | The record needs a programme and a year, and registration must be open. |
 | "This hotel has no rooms yet" | A manager must add a room first. |
+| A guest cannot check in | The room must be "Ready" and it must be the day of arrival. |
+| A guest cannot check out | Finish the open orders, and save the payment of the bill. |
+| "This link does not work any more" | The code was replaced, or the restaurant was switched off. Print the new code. |
 | "CYBREZ cannot be reached" | Check your internet, then press **Try again**. |
 | "This driver already has a delivery" | Choose another driver or another time. |
 | You forgot your password | There is no password reset yet. It is the first idea in `IDEAS.md`. |

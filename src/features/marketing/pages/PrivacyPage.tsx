@@ -24,6 +24,12 @@ export default function PrivacyPage() {
               who receive a delivery.
             </li>
             <li>
+              <strong>Guests without an account:</strong> what they order in a
+              restaurant, and what they fill in to book a hotel room. The
+              restaurant or hotel can see this. A guest&apos;s own page opens with
+              a secret link, so whoever has that link can see it too.
+            </li>
+            <li>
               <strong>Student work:</strong> assignments that students hand in,
               what they say about using AI, feedback, grades and similarity
               reports.

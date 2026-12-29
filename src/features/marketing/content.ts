@@ -1,5 +1,6 @@
 import hotelScreen from "@/assets/site/hotel.webp";
 import logisticsScreen from "@/assets/site/logistics.webp";
+import restaurantScreen from "@/assets/site/restaurant.jpg";
 import schoolScreen from "@/assets/site/school.webp";
 import teamScreen from "@/assets/site/team.webp";
 
@@ -83,7 +84,7 @@ export const BUSINESS_TYPES: BusinessType[] = [
     },
     highlights: [
       "A booking calendar that refuses double bookings",
-      "Check-in, check-out and guest orders",
+      "Guests book, check in, order and check out with a link or QR code",
       "A housekeeping board, from cleaning to ready",
     ],
     details: [
@@ -101,10 +102,53 @@ export const BUSINESS_TYPES: BusinessType[] = [
       },
       {
         title: "Guest orders",
-        text: "Write down food, laundry and other requests, and follow each one until it is delivered.",
+        text: "Guests ask for food, laundry and other things on their own phone, and staff follow each one until it is delivered.",
+      },
+      {
+        title: "A page for every guest",
+        text: "With their own link or QR code, guests check in, see their bill and check out. New guests can book a free room themselves. You decide what is allowed.",
+      },
+      {
+        title: "Your restaurant, connected",
+        text: "Switch on a restaurant inside the hotel, or connect one you already run. Room service goes to the kitchen and onto the room bill.",
       },
     ],
-    comingSoon: "room prices and bills",
+    comingSoon: "paying the bill online",
+  },
+  {
+    id: "restaurant",
+    name: "Restaurants",
+    promise: "Guests scan, order and follow their food. The kitchen sees it at once.",
+    screen: {
+      src: restaurantScreen,
+      width: 446,
+      height: 942,
+      alt: "A menu on a phone for table 4, with prices and buttons to add dishes to the order.",
+    },
+    highlights: [
+      "A QR code for every table, without an app or account",
+      "A live kitchen screen: new, cooking, ready",
+      "Every order and payment written down",
+    ],
+    details: [
+      {
+        title: "Order at the table",
+        text: "Guests scan the code, choose from your menu and send the order. Then they see when it is cooking and when it is ready.",
+      },
+      {
+        title: "Kitchen screen",
+        text: "New orders appear by themselves, with a sound if you like. The chef moves each one along with one button.",
+      },
+      {
+        title: "Menu",
+        text: "Change dishes and prices at any time. Mark a dish as sold out, and guests cannot order it any more.",
+      },
+      {
+        title: "Records",
+        text: "See what was sold, what is paid and what is still open, for one day or many.",
+      },
+    ],
+    comingSoon: "paying at the table with a phone",
   },
   {
     id: "logistics",

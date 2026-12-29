@@ -35,10 +35,21 @@ These are not built. One line each, most useful first in each list.
 
 ## Hotel
 
-- **Prices and bills:** a price per night and per order, added up at check-out.
-- **Guest page:** the guest scans a code in the room and orders without calling.
-- **Public booking page:** guests ask for a room on the hotel's own web address.
+- **Pay online:** the guest pays the bill with M-Pesa or a card, and check-out
+  opens by itself. This would remove the last job of the front desk.
+- **Door code:** a smart lock opens with the guest's own link.
+- **Send the link by SMS or WhatsApp** when a booking is made.
+- **Other prices:** weekends, holidays, and a price for laundry.
 - **Repairs:** report a broken item, and close the room until it is fixed.
+
+## Restaurant
+
+- **Pay at the table:** M-Pesa or card, straight from the guest's phone.
+- **Pictures** of the dishes, and signs for spicy, vegetarian or allergies.
+- **Choices in a dish:** size, extras, "no onions" as a button.
+- **Two screens:** drinks go to the bar, food to the kitchen.
+- **Stock:** a dish is sold out by itself when the ingredients are gone.
+- **Reserve a table** for a day and time.
 
 ## Logistics
 
